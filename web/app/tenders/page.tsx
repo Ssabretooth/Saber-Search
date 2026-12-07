@@ -1,5 +1,5 @@
 import { getSupabase } from "@/lib/supabase";
-import { Scale, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { TendersClient } from "./TendersClient";
 import { fmtAmount, PARTY_CHIP, partyAbbr } from "@/lib/fmt";
 import type { ProcurementFlagPublic as ProcurementFlag } from "@/lib/types/database";
@@ -83,36 +83,39 @@ export default async function TendersPage() {
     <div className="min-h-screen bg-[#f6f8fc]">
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <div className="bg-[#0047b9] text-[#f0f4fb] px-6 py-12 md:px-10">
+      <div className="bg-[#0047b9] px-6 pt-14 pb-12 md:px-10">
         <div className="max-w-5xl mx-auto">
-          <div className="flex items-center gap-2 mb-4">
-            <Scale size={16} className="text-[#93c5fd]" />
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#93c5fd]">Accountability Intelligence</span>
-          </div>
-          <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight leading-none mb-3">
-            Follow the<br />
-            <span className="text-[#93c5fd]">Tender.</span>
-          </h1>
-          <p className="text-[#7799cc] text-sm max-w-xl leading-relaxed">
-            Automated cross-reference of government tender awards against MPs' declared
-            financial interests. A match signals a declared connection — not proof of
-            wrongdoing, but a thread worth pulling.
+
+          <p className="text-[11px] font-medium tracking-[0.22em] text-white/50 uppercase mb-7">
+            Accountability Intelligence
           </p>
 
-          {/* stat row */}
-          <div className="mt-8 grid grid-cols-2 gap-px bg-[#1a3a7a] overflow-hidden">
+          <h1 className="font-serif text-5xl md:text-6xl font-bold tracking-tight text-white leading-[1.04] mb-5">
+            Follow the Tender
+          </h1>
+
+          <p className="text-white/55 text-sm md:text-[15px] max-w-lg leading-relaxed mb-12">
+            Cross-referencing government tender awards against MPs&rsquo; declared financial
+            interests. A match signals a declared connection — not proof of wrongdoing,
+            but a thread worth pulling.
+          </p>
+
+          <div className="flex flex-wrap gap-y-8 divide-x divide-white/[0.12]">
             {[
-              { label: "Connections", value: totalFlagged.toString() },
-              { label: "MPs involved", value: uniqueMps.toString() },
-              { label: "Companies", value: uniqueCompanies.toString() },
-              { label: "Total flagged value", value: fmtAmount(totalValue) },
+              { label: "Connections",        value: totalFlagged.toString() },
+              { label: "MPs involved",       value: uniqueMps.toString() },
+              { label: "Companies",          value: uniqueCompanies.toString() },
+              { label: "Total flagged value",value: fmtAmount(totalValue) },
             ].map(({ label, value }) => (
-              <div key={label} className="bg-[#003494] px-5 py-5">
-                <div className="text-2xl md:text-3xl font-black font-mono tabular-nums text-[#f0f4fb]">{value}</div>
-                <div className="text-[11px] font-medium uppercase tracking-widest text-[#3366cc] mt-1">{label}</div>
+              <div key={label} className="flex-1 min-w-[120px] pl-6 first:pl-0">
+                <div className="text-3xl md:text-[2.5rem] font-semibold text-white tabular-nums tracking-tight leading-none">
+                  {value}
+                </div>
+                <div className="text-[11px] text-white/40 mt-2 tracking-[0.08em]">{label}</div>
               </div>
             ))}
           </div>
+
         </div>
       </div>
 
