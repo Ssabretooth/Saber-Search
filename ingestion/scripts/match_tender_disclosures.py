@@ -122,7 +122,7 @@ offset = 0
 while True:
     batch = (
         sb.table("financial_disclosures")
-        .select("id, mp_id, category, counterparty, description")
+        .select("id, mp_id, category, counterparty, description, period_start")
         .not_.is_("counterparty", "null")
         .range(offset, offset + PAGE - 1)
         .execute()
@@ -191,6 +191,7 @@ for disc in disc_raw:
                 "tender_title": tender["title"],
                 "mp_name": mp.get("full_name"),
                 "mp_party": mp.get("party"),
+                "register_year": int(disc["period_start"][:4]) if disc.get("period_start") else None,
             },
         })
 

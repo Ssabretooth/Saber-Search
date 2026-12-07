@@ -147,6 +147,14 @@ export default async function FlagDetailPage(
           </Row>
         </div>
 
+        {/* timeline */}
+        {(inputs.register_year || inputs.award_date) && (
+          <FlagTimeline
+            registerYear={inputs.register_year as number | null | undefined}
+            awardDate={inputs.award_date as string | null | undefined}
+          />
+        )}
+
         {/* narrative */}
         {flag.public_text && (
           <div className="bg-white border border-stone-200 px-5 py-4">
@@ -192,6 +200,83 @@ export default async function FlagDetailPage(
           Flag ID: {id}
         </p>
       </div>
+    </div>
+  );
+}
+
+// ── FlagTimeline ──────────────────────────────────────────────────────────────
+
+function FlagTimeline({
+  registerYear,
+  awardDate,
+}: {
+  registerYear?: number | null;
+  awardDate?: string | null;
+}) {
+  const awardYear = awardDate ? parseInt(awardDate.slice(0, 4), 10) : null;
+  const disclosedFirst =
+    registerYear && awardYear ? registerYear <= awardYear : null;
+
+  const nodes: { label: string; sub: string; side: "left" | "right" }[] = [
+    registerYear
+      ? {
+          label: "Declared in register",
+          sub: `${registerYear} Register of Members' Interests`,
+          side: "left",
+        }
+      : { label: "Declaration date", sub: "Year not yet recorded", side: "left" },
+    awardDate
+      ? {
+          label: "Tender awarded",
+          sub: fmtDate(awardDate),
+          side: "right",
+        }
+      : { label: "Award date", sub: "Not recorded", side: "right" },
+  ];
+
+  return (
+    <div className="bg-white border border-stone-200 px-5 py-4">
+      <p className="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-4">
+        Timeline
+      </p>
+
+      <div className="relative flex items-start gap-0">
+        {/* left node */}
+        <div className="flex-1 text-left pr-4">
+          <div className="inline-flex items-center gap-1.5 mb-1">
+            <span className="w-2 h-2 rounded-full bg-teal-500 shrink-0" />
+            <span className="text-xs font-semibold text-slate-800">{nodes[0].label}</span>
+          </div>
+          <p className="text-[11px] text-stone-500 pl-3.5">{nodes[0].sub}</p>
+        </div>
+
+        {/* connector */}
+        <div className="flex flex-col items-center pt-1 shrink-0 w-16">
+          <div className="w-full h-px bg-stone-200 mt-1" />
+          {disclosedFirst !== null && (
+            <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-stone-400">
+              {disclosedFirst ? "→ then" : "← after"}
+            </span>
+          )}
+        </div>
+
+        {/* right node */}
+        <div className="flex-1 text-right pl-4">
+          <div className="inline-flex items-center gap-1.5 mb-1 justify-end">
+            <span className="text-xs font-semibold text-slate-800">{nodes[1].label}</span>
+            <span className="w-2 h-2 rounded-full bg-red-400 shrink-0" />
+          </div>
+          <p className="text-[11px] text-stone-500 pr-0">{nodes[1].sub}</p>
+        </div>
+      </div>
+
+      {disclosedFirst !== null && (
+        <p className="mt-3 text-[11px] text-stone-500 leading-relaxed border-t border-stone-100 pt-3">
+          {disclosedFirst
+            ? "The interest was declared before the tender was awarded — consistent with the obligation to disclose existing relationships."
+            : "The tender was awarded before this register period. The declaration may cover a pre-existing relationship."}
+        </p>
+      )}
     </div>
   );
 }

@@ -14,6 +14,7 @@ export type FlagInputs = {
   tender_amount_zar?: string | null;
   disclosure_category?: string | null;
   disclosure_counterparty?: string | null;
+  register_year?: number | null;
 };
 
 export type Flag = {

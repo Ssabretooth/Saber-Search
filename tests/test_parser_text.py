@@ -63,6 +63,24 @@ def test_blank_rows_suppressed():
     assert doc.disclosures == [], f"Expected no disclosures, got {doc.disclosures}"
 
 
+def test_register_year_extracted():
+    """Year in PDF header must be set as period_start/period_end on all disclosures."""
+    from datetime import date
+    parser = ParliamentRegisterInterestsParser()
+    text = """
+    REGISTER OF MEMBERS' INTERESTS — 7TH PARLIAMENT, 2024
+    1. ACDP
+    1.1 Meshoe, Reverend Kenneth
+    3. DIRECTORSHIPS
+    Acme Holdings  Director since 2019
+    """
+    doc = parser.parse_text(text)
+    assert len(doc.disclosures) == 1
+    assert doc.disclosures[0].period_start == date(2024, 1, 1)
+    assert doc.disclosures[0].period_end == date(2024, 12, 31)
+    assert doc.published_at == date(2024, 1, 1)
+
+
 def test_real_data_not_suppressed():
     """Rows with real content must survive even when mixed with placeholder columns."""
     parser = ParliamentRegisterInterestsParser()

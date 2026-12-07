@@ -126,6 +126,7 @@ export type ProcurementFlagPublic = {
   department: string | null;
   tender_title: string | null;
   match_reason: string | null;
+  register_year: number | null;
 };
 
 export type SourcePublic = {

@@ -12,6 +12,7 @@ street and erf details are discarded before any row is stored.
 import io
 import logging
 import re
+from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from pypdf import PdfReader
@@ -79,6 +80,7 @@ _HEADER_WORDS = re.compile(
     r"located\b|square\b|property and its)", re.I
 )
 _MP_RE = re.compile(r"^\d+\.\d+\s+(.+?)(?:\s+\.{3,}\s*\d*)?$")
+_REGISTER_YEAR_RE = re.compile(r"\b(20\d{2})\b")
 _PARTY_SECTION_RE = re.compile(r"^\d+\.\s+[A-Z][A-Z\s\-]+$")
 _ZAR_RE = re.compile(r"R\s*(\d[\d ,]*(?:\.\d{1,2})?)", re.I)
 
@@ -201,6 +203,16 @@ class ParliamentRegisterInterestsParser(BaseParser):
         mps_seen: set[str] = set()
         disclosures: list[DisclosureRow] = []
 
+        # Extract register year from the first ~60 lines of the PDF header.
+        register_year: int | None = None
+        for line in full_text.split("\n")[:60]:
+            m = _REGISTER_YEAR_RE.search(line)
+            if m:
+                register_year = int(m.group(1))
+                break
+        period_start = date(register_year, 1, 1) if register_year else None
+        period_end = date(register_year, 12, 31) if register_year else None
+
         current_mp: str | None = None
         current_cat: str | None = None
         current_cols: list[str | None] = []
@@ -308,8 +320,16 @@ class ParliamentRegisterInterestsParser(BaseParser):
         if not mps_seen:
             raise ParserSpecGap("Zero MPs parsed from register.")
 
+        # Back-fill period on every disclosure from the register year we found.
+        if period_start:
+            disclosures = [
+                d.model_copy(update={"period_start": period_start, "period_end": period_end})
+                for d in disclosures
+            ]
+
         return ParsedDocument(
             source_id=self.source_id,
+            published_at=period_start,
             mps=[MPSeed(full_name=m, chamber="na") for m in mps_seen],
             disclosures=disclosures,
         )
