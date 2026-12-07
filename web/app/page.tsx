@@ -1,14 +1,13 @@
 import Link from "next/link";
-import { ShieldAlert, ArrowRight, FileText, Search } from "lucide-react";
+import { FileText, Scale, ShieldAlert, ArrowRight } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
-import { cleanName, fmtAmount, fmtDateShort, partyAbbr, partyDotClass, amountHeatColor } from "@/lib/fmt";
-import { HomeClient } from "./HomeClient";
+import { HomeFeed } from "./HomeFeed";
 
 export const dynamic = "force-dynamic";
 
 // ── types ─────────────────────────────────────────────────────────────────────
 
-type TopFlag = {
+export type FeedFlag = {
   id: string;
   public_text: string | null;
   inputs: {
@@ -19,6 +18,8 @@ type TopFlag = {
     award_date?: string | null;
     department?: string | null;
     disclosure_category?: string | null;
+    disclosure_counterparty?: string | null;
+    match_reason?: string | null;
   } | null;
 };
 
@@ -27,18 +28,20 @@ type TopFlag = {
 export default async function HomePage() {
   const supabase = getSupabase();
 
-  // Top 10 procurement flags ordered by tender value descending.
-  // Deduplicated by (subject_id, tender_company) to avoid same MP × company duplication.
-  const { data: rawFlags } = await supabase
+  const { data: rawFlags, error } = await supabase
     .from("v_flags_public")
     .select("id, public_text, inputs")
     .eq("flag_type", "procurement_relationship")
     .order("inputs->tender_amount_zar", { ascending: false })
-    .limit(50) as unknown as { data: TopFlag[] | null };
+    .limit(50) as unknown as { data: FeedFlag[] | null; error: unknown };
 
-  // Client-side dedupe: highest-value row per (subject MP name × company)
+  if (error) {
+    console.error("Homepage flags fetch failed:", error);
+  }
+
+  // Deduplicate: highest-value row per (MP × company)
   const seen = new Set<string>();
-  const topFlags: TopFlag[] = [];
+  const topFlags: FeedFlag[] = [];
   for (const f of rawFlags ?? []) {
     const key = `${f.inputs?.mp_name ?? ""}|${f.inputs?.tender_company ?? ""}`;
     if (seen.has(key)) continue;
@@ -52,161 +55,101 @@ export default async function HomePage() {
   return (
     <div className="max-w-4xl mx-auto">
 
-      {/* ── masthead ── */}
-      <div className="bg-[#0d0d0d] text-white px-7 py-10 mb-8 -mx-4 sm:-mx-8">
+      {/* ── MASTHEAD ── */}
+      <div className="bg-[#1A3832] text-[#F5F3EC] px-7 py-10 mb-8 -mx-4 sm:-mx-8">
         <div className="max-w-2xl">
-          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-stone-500 mb-4">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#5A8070] mb-5">
             South African Parliamentary Accountability
           </p>
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-none text-white mb-4">
-            Follow the money.<br />
-            <span className="text-red-500">Name the relationship.</span>
+          <h1
+            className="font-serif text-4xl md:text-5xl font-bold tracking-tight leading-[1.1] text-[#F5F3EC] mb-5"
+          >
+            Parliament declares it.<br />
+            <span className="italic text-[#A8C5BC]">We make it findable.</span>
           </h1>
-          <p className="text-sm text-stone-400 leading-relaxed max-w-lg">
-            Cross-referencing Members of Parliament financial disclosures against
-            government tender awards. All data sourced from official public records.
+          <p className="text-sm text-[#8AADA4] leading-relaxed max-w-lg">
+            South Africa&rsquo;s MPs are required by law to register every financial
+            interest — directorships, shareholdings, consulting arrangements, and gifts.
+            We cross-reference those declarations against government tender awards and
+            surface connections worth examining.
+          </p>
+          <p className="text-[11px] text-[#4A7060] mt-4">
+            All data sourced from the Parliament Register of Members&rsquo; Interests
+            and the National Treasury eTenders portal.
           </p>
         </div>
       </div>
 
-      <div className="grid md:grid-cols-[1fr_280px] gap-8 items-start">
-
-        {/* ── left: findings feed ── */}
-        <div>
-          {/* section label */}
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <ShieldAlert size={13} className="text-red-500" />
-              <span className="text-[11px] font-bold uppercase tracking-widest text-slate-700">
-                Latest findings
-              </span>
-              <span className="text-[10px] text-stone-400 font-mono ml-1">
-                {totalFlagged} total
-              </span>
-            </div>
-            <Link
-              href="/flags"
-              className="text-[11px] font-semibold text-stone-500 hover:text-slate-900 flex items-center gap-1 transition-colors"
-            >
-              All findings <ArrowRight size={10} />
-            </Link>
-          </div>
-
-          {/* flag list */}
-          <div className="divide-y divide-stone-200 border border-stone-200 bg-white">
-            {topFlags.length === 0 && (
-              <p className="px-5 py-8 text-sm text-stone-400">No findings available.</p>
-            )}
-            {topFlags.map((flag, i) => {
-              const inp = flag.inputs ?? {};
-              const name = cleanName(inp.mp_name);
-              const abbr = partyAbbr(inp.mp_party);
-              const dot = partyDotClass(abbr);
-              const amount = fmtAmount(inp.tender_amount_zar);
-              const amountColor = amountHeatColor(inp.tender_amount_zar);
-
-              return (
-                <Link
-                  key={flag.id}
-                  href={`/flags/${flag.id}`}
-                  className="flex items-center gap-4 px-5 py-4 hover:bg-stone-50 transition-colors group"
-                >
-                  {/* index */}
-                  <span className="text-[11px] font-mono text-stone-300 w-4 shrink-0 text-right">
-                    {String(i + 1).padStart(2, "0")}
+      {/* ── WORTH A LOOK (section entry strip) ── */}
+      <div className="mb-8 -mx-4 sm:-mx-8 px-4 sm:px-8">
+        <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-[#9A9490] mb-3">
+          Start here
+        </p>
+        <div className="border border-[#D6D2C4] bg-white overflow-x-auto">
+          <div className="flex divide-x divide-[#D6D2C4] min-w-[600px]">
+            {[
+              {
+                href: "/disclosures",
+                icon: FileText,
+                label: "Financial Interests",
+                figure: "5,905",
+                desc: "MP declarations from the Register of Members' Interests.",
+              },
+              {
+                href: "/tenders",
+                icon: Scale,
+                label: "Tender Awards",
+                figure: "6,964",
+                desc: "Government contracts cross-referenced against MP declarations.",
+              },
+              {
+                href: "/flags",
+                icon: ShieldAlert,
+                label: "Declared Connections",
+                figure: totalFlagged > 0 ? totalFlagged.toString() : "—",
+                desc: "Records where a declared interest matches a tender award.",
+              },
+            ].map(({ href, icon: Icon, label, figure, desc }) => (
+              <Link
+                key={href}
+                href={href}
+                className="flex-1 px-5 py-4 hover:bg-[#F9F7F3] transition-colors group"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <Icon size={11} className="text-[#1A3832] shrink-0" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#1A3832]">
+                    {label}
                   </span>
-
-                  {/* party dot */}
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />
-
-                  {/* names */}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-slate-900 group-hover:text-slate-700 leading-tight truncate">
-                      {name || "Unknown Member"}
-                    </p>
-                    <p className="text-xs text-red-600 font-semibold truncate mt-0.5">
-                      {inp.tender_company ?? "—"}
-                    </p>
-                    {inp.department && (
-                      <p className="text-[11px] text-stone-400 truncate mt-0.5">
-                        {inp.department}
-                        {inp.award_date && (
-                          <span className="ml-1.5 text-stone-300">· {fmtDateShort(inp.award_date)}</span>
-                        )}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* amount */}
-                  <div className="shrink-0 text-right">
-                    <span className={`text-sm font-black tabular-nums ${amountColor}`}>
-                      {amount}
-                    </span>
-                    {abbr && (
-                      <p className="text-[10px] text-stone-400 font-semibold mt-0.5">{abbr}</p>
-                    )}
-                  </div>
-
-                  <ArrowRight size={12} className="shrink-0 text-stone-300 group-hover:text-stone-600 transition-colors" />
-                </Link>
-              );
-            })}
+                </div>
+                <p className="text-2xl font-black tabular-nums text-[#1C1917] leading-none mb-1">
+                  {figure}
+                </p>
+                <p className="text-[11px] text-[#6B6660] leading-snug">{desc}</p>
+                <div className="flex items-center gap-1 mt-3 text-[10px] font-semibold text-[#1A3832] opacity-0 group-hover:opacity-100 transition-opacity">
+                  Browse <ArrowRight size={9} />
+                </div>
+              </Link>
+            ))}
           </div>
-
-          {/* disclaimer */}
-          <p className="text-[10px] text-stone-400 mt-3 leading-relaxed">
-            Auto-generated from official public records. Not an allegation of wrongdoing.
-            Source: Parliament Register of Members&apos; Interests &amp; National Treasury eTenders.
-          </p>
-        </div>
-
-        {/* ── right: search + nav + auth ── */}
-        <div className="space-y-6">
-
-          {/* quick nav */}
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-2">
-              Explore
-            </p>
-            <div className="divide-y divide-stone-100 border border-stone-200 bg-white">
-              {[
-                { href: "/disclosures", label: "Financial Disclosures", sub: "5,905 declarations", Icon: FileText },
-                { href: "/tenders",     label: "Follow the Tender",     sub: "6,964 awards",       Icon: Search },
-                { href: "/flags",       label: "Alerts & Flags",        sub: `${totalFlagged} findings`, Icon: ShieldAlert },
-              ].map(({ href, label, sub, Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50 transition-colors group"
-                >
-                  <Icon size={13} className="text-stone-400 shrink-0 group-hover:text-slate-700" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-slate-800">{label}</p>
-                    <p className="text-[10px] text-stone-400">{sub}</p>
-                  </div>
-                  <ArrowRight size={10} className="text-stone-300 group-hover:text-stone-600 shrink-0" />
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* search + auth (client) */}
-          <HomeClient />
         </div>
       </div>
 
-      {/* ── footer ── */}
-      <footer className="mt-12 border-t border-stone-200 pt-5 pb-10">
+      {/* ── MAIN FEED ── */}
+      <HomeFeed flags={topFlags} totalFlagged={totalFlagged} fetchError={!!error} />
+
+      {/* ── FOOTER ── */}
+      <footer className="mt-12 border-t border-[#D6D2C4] pt-5 pb-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-bold text-slate-800 tracking-wide">PUBLIKEYE</p>
-            <p className="text-[11px] text-stone-400 mt-0.5">
-              Official public records. We make it findable.
+            <p className="text-xs font-bold text-[#1C1917] tracking-wide">PUBLIKEYE</p>
+            <p className="text-[11px] text-[#9A9490] mt-0.5">
+              Official public records. We make them searchable.
             </p>
           </div>
           <nav className="flex gap-5">
-            <Link href="/terms" className="text-xs text-stone-400 hover:text-slate-700 transition-colors">Terms</Link>
-            <Link href="/about" className="text-xs text-stone-400 hover:text-slate-700 transition-colors">About</Link>
+            <Link href="/terms"  className="text-xs text-[#9A9490] hover:text-[#1C1917] transition-colors">Terms</Link>
+            <Link href="/about"  className="text-xs text-[#9A9490] hover:text-[#1C1917] transition-colors">About</Link>
+            <Link href="/flags"  className="text-xs text-[#9A9490] hover:text-[#1C1917] transition-colors">All flags</Link>
           </nav>
         </div>
       </footer>
