@@ -52,7 +52,7 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
   }, [selected]);
 
   return (
-    <div className="grid md:grid-cols-[1fr_300px] gap-6 items-start">
+    <div className="grid md:grid-cols-[1fr_300px] gap-4 md:gap-6 items-start">
 
       {/* ── LEFT: FINDINGS LEDGER ── */}
       <div>
@@ -105,14 +105,14 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
                   onClick={() => handleSelect(flag)}
                   aria-pressed={isActive}
                   aria-label={`View cross-reference: ${name || "unknown"} and ${inp.tender_company ?? "unknown company"}, ${amount}`}
-                  className={`w-full text-left flex items-center gap-4 px-5 py-4 transition-colors border-l-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0047b9] focus-visible:ring-inset ${
+                  className={`w-full text-left flex items-center gap-3 px-4 py-3 md:px-5 md:py-4 transition-colors border-l-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0047b9] focus-visible:ring-inset ${
                     isActive
                       ? "bg-[#e7f0fc] border-l-[#0047b9]"
                       : "border-l-transparent hover:border-l-[#0047b9] hover:bg-[#e7f0fc]"
                   }`}
                 >
                   {/* index — large serif, light weight, recedes but anchors */}
-                  <span className="font-serif font-light text-[22px] leading-none text-[#dde3ee] w-7 shrink-0 text-right select-none tabular-nums">
+                  <span className="font-serif font-light text-[18px] leading-none text-[#dde3ee] w-6 shrink-0 text-right select-none tabular-nums">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   {/* party dot */}
@@ -138,7 +138,7 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
                   </div>
                   {/* amount + party */}
                   <div className="shrink-0 text-right">
-                    <span className={`text-sm font-black font-mono tabular-nums ${heat}`}>
+                    <span className={`text-xs font-bold font-mono tabular-nums ${heat}`}>
                       {amount}
                     </span>
                     {abbr && (
