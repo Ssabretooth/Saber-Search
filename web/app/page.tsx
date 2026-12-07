@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ShieldAlert, ArrowRight, FileText, Search } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
-import { cleanName, fmtAmount } from "@/lib/get-flag";
+import { cleanName, fmtAmount, fmtDateShort, partyAbbr, partyDotClass, amountHeatColor } from "@/lib/fmt";
 import { HomeClient } from "./HomeClient";
 
 export const dynamic = "force-dynamic";
@@ -21,32 +21,6 @@ type TopFlag = {
     disclosure_category?: string | null;
   } | null;
 };
-
-// ── helpers ───────────────────────────────────────────────────────────────────
-
-function partyAbbr(party: string | null | undefined): string | null {
-  if (!party) return null;
-  const u = party.toUpperCase();
-  if (/\bANC\b/.test(u)) return "ANC";
-  if (u.includes("DEMOCRATIC ALLIANCE") || /\bDA\b/.test(u)) return "DA";
-  if (/\bEFF\b/.test(u)) return "EFF";
-  if (/\bMK\b/.test(u) || u.includes("UMKHONTO")) return "MK";
-  if (/\bIFP\b/.test(u)) return "IFP";
-  if (u.includes("ACTIONSA")) return "ActionSA";
-  if (u.includes("PATRIOTIC ALLIANCE")) return "PA";
-  if (/\bACDP\b/.test(u)) return "ACDP";
-  return null;
-}
-
-const PARTY_DOT: Record<string, string> = {
-  ANC: "bg-green-500", DA: "bg-blue-500", EFF: "bg-red-500",
-  MK: "bg-purple-500", IFP: "bg-orange-500",
-};
-
-function fmtDateShort(d: string | null | undefined): string {
-  if (!d) return "";
-  return new Date(d).toLocaleDateString("en-ZA", { year: "numeric", month: "short" });
-}
 
 // ── page ──────────────────────────────────────────────────────────────────────
 
@@ -127,14 +101,9 @@ export default async function HomePage() {
               const inp = flag.inputs ?? {};
               const name = cleanName(inp.mp_name);
               const abbr = partyAbbr(inp.mp_party);
-              const dot = abbr ? (PARTY_DOT[abbr] ?? "bg-stone-400") : "bg-stone-300";
+              const dot = partyDotClass(abbr);
               const amount = fmtAmount(inp.tender_amount_zar);
-              const rawAmount = parseFloat(inp.tender_amount_zar ?? "0") || 0;
-              // Heat: colour the amount by magnitude
-              const amountColor = rawAmount >= 1e9 ? "text-red-600"
-                : rawAmount >= 1e8 ? "text-orange-600"
-                : rawAmount >= 1e7 ? "text-amber-700"
-                : "text-slate-900";
+              const amountColor = amountHeatColor(inp.tender_amount_zar);
 
               return (
                 <Link

@@ -41,23 +41,5 @@ export const getFlag = cache(async (id: string): Promise<Flag | null> => {
   return data as Flag;
 });
 
-export function cleanName(raw: string | null | undefined): string {
-  if (!raw) return "";
-  const parts = raw.split(",");
-  if (parts.length >= 2) {
-    const surname = parts[0].trim();
-    const rest = parts.slice(1).join(",").trim().replace(/^(Mr|Ms|Mrs|Dr|Prof|Adv)\.?\s*/i, "");
-    return `${rest} ${surname}`.trim();
-  }
-  return raw;
-}
-
-export function fmtAmount(zar: string | null | undefined): string {
-  if (!zar) return "—";
-  const n = parseFloat(zar);
-  if (isNaN(n)) return "—";
-  if (n >= 1e9) return `R${(n / 1e9).toFixed(2)}B`;
-  if (n >= 1e6) return `R${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `R${(n / 1e3).toFixed(0)}K`;
-  return `R${n.toLocaleString("en-ZA")}`;
-}
+// Re-export shared utilities so callers can import from one place
+export { cleanName, fmtAmount, fmtDate } from "@/lib/fmt";

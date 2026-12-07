@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Users,
   FileText,
   Search,
   AlertCircle,
@@ -21,7 +20,6 @@ import {
 import { useAuth } from "@/lib/auth-context";
 
 const sections = [
-  { href: "/members",     label: "Parliament",        icon: Users },
   { href: "/disclosures", label: "Disclosures",       icon: FileText },
   { href: "/tenders",     label: "Follow the Tender", icon: Search },
   { href: "/flags",       label: "Alerts & Flags",    icon: AlertCircle },

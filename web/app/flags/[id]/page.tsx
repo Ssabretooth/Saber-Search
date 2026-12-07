@@ -1,11 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  ArrowLeft, ShieldAlert, Building2, TrendingUp,
-  Briefcase, Wallet, Gift, Plane, FileText, Home,
-} from "lucide-react";
-import { getFlag, cleanName, fmtAmount } from "@/lib/get-flag";
+import { ArrowLeft, ShieldAlert } from "lucide-react";
+import { getFlag } from "@/lib/get-flag";
+import { cleanName, fmtAmount, fmtDate, partyAbbr, partyChipClass, catMeta } from "@/lib/fmt";
 import { ShareButton } from "./ShareButton";
 
 export const dynamic = "force-dynamic";
@@ -50,55 +48,6 @@ export async function generateMetadata(
   };
 }
 
-// ── helpers ───────────────────────────────────────────────────────────────────
-
-function fmtDate(d: string | null | undefined): string {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-ZA", {
-    year: "numeric", month: "long", day: "numeric",
-  });
-}
-
-function partyAbbr(party: string | null | undefined): string | null {
-  if (!party) return null;
-  const u = party.toUpperCase();
-  if (/\bANC\b/.test(u)) return "ANC";
-  if (u.includes("DEMOCRATIC ALLIANCE") || /\bDA\b/.test(u)) return "DA";
-  if (/\bEFF\b/.test(u)) return "EFF";
-  if (/\bMK\b/.test(u) || u.includes("UMKHONTO")) return "MK";
-  if (/\bIFP\b/.test(u)) return "IFP";
-  if (u.includes("ACTIONSA")) return "ActionSA";
-  if (u.includes("PATRIOTIC ALLIANCE")) return "PA";
-  if (/\bACDP\b/.test(u)) return "ACDP";
-  return party;
-}
-
-const PARTY_COLOR: Record<string, string> = {
-  ANC:      "bg-green-100 text-green-800 border-green-200",
-  DA:       "bg-blue-100 text-blue-800 border-blue-200",
-  EFF:      "bg-red-100 text-red-800 border-red-200",
-  MK:       "bg-purple-100 text-purple-800 border-purple-200",
-  IFP:      "bg-orange-100 text-orange-800 border-orange-200",
-  ActionSA: "bg-sky-100 text-sky-800 border-sky-200",
-  PA:       "bg-rose-100 text-rose-800 border-rose-200",
-  ACDP:     "bg-indigo-100 text-indigo-800 border-indigo-200",
-};
-
-const CAT_META: Record<string, { label: string; Icon: typeof FileText; color: string }> = {
-  shareholding:     { label: "Shares & Investments", Icon: TrendingUp, color: "text-indigo-600" },
-  directorship:     { label: "Directorship",         Icon: Building2,  color: "text-blue-600"   },
-  consultancy:      { label: "Consultancy",           Icon: Briefcase,  color: "text-cyan-600"   },
-  paid_employment:  { label: "Employment",            Icon: Wallet,     color: "text-emerald-600"},
-  gift_hospitality: { label: "Gift / Hospitality",   Icon: Gift,       color: "text-amber-600"  },
-  foreign_travel:   { label: "Foreign Travel",        Icon: Plane,      color: "text-sky-600"    },
-  land_property:    { label: "Land & Property",       Icon: Home,       color: "text-stone-600"  },
-  other:            { label: "Other Interest",        Icon: FileText,   color: "text-slate-500"  },
-};
-
-function catMeta(cat: string | null | undefined) {
-  return CAT_META[cat ?? ""] ?? CAT_META.other;
-}
-
 // ── page ─────────────────────────────────────────────────────────────────────
 
 export default async function FlagDetailPage(
@@ -111,7 +60,7 @@ export default async function FlagDetailPage(
   const inputs = flag.inputs ?? {};
   const name = cleanName(inputs.mp_name);
   const abbr = partyAbbr(inputs.mp_party);
-  const partyChip = abbr ? (PARTY_COLOR[abbr] ?? "bg-slate-100 text-slate-700 border-slate-200") : null;
+  const partyChip = partyChipClass(abbr);
   const { label: catLabel, Icon: CatIcon, color: catColor } = catMeta(inputs.disclosure_category);
   const amount = fmtAmount(inputs.tender_amount_zar);
   const pageUrl = `https://publikeye.org/flags/${id}`;
