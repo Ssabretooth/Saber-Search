@@ -40,6 +40,3 @@ export const getFlag = cache(async (id: string): Promise<Flag | null> => {
   if (error || !data) return null;
   return data as Flag;
 });
-
-// Re-export shared utilities so callers can import from one place
-export { cleanName, fmtAmount, fmtDate } from "@/lib/fmt";

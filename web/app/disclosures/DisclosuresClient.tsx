@@ -2,11 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Search, TrendingUp, Building2, Briefcase, Wallet, Gift, Plane,
-  FileText, ChevronRight, Home,
-} from "lucide-react";
-import { PartyBadge } from "@/components/PartyBadge";
+import { Search, ChevronRight } from "lucide-react";
+import { catMeta, partyAbbr, partyChipClass } from "@/lib/fmt";
 
 // ── types ─────────────────────────────────────────────────────────────────────
 
@@ -46,23 +43,6 @@ type Props = {
   byAlliance: AllianceSection[];
 };
 
-// ── category metadata ─────────────────────────────────────────────────────────
-
-const CATEGORIES: Record<string, { label: string; Icon: typeof FileText; color: string; bg: string; border: string }> = {
-  shareholding:     { label: "Shares & Investments", Icon: TrendingUp,  color: "text-indigo-700", bg: "bg-indigo-50",  border: "border-indigo-200"  },
-  directorship:     { label: "Directorships",         Icon: Building2,   color: "text-blue-700",   bg: "bg-blue-50",    border: "border-blue-200"    },
-  consultancy:      { label: "Consultancy",            Icon: Briefcase,   color: "text-cyan-700",   bg: "bg-cyan-50",    border: "border-cyan-200"    },
-  paid_employment:  { label: "Employment",             Icon: Wallet,      color: "text-emerald-700",bg: "bg-emerald-50", border: "border-emerald-200" },
-  gift_hospitality: { label: "Gifts & Hospitality",   Icon: Gift,        color: "text-amber-700",  bg: "bg-amber-50",   border: "border-amber-200"   },
-  foreign_travel:   { label: "Foreign Travel",         Icon: Plane,       color: "text-sky-700",    bg: "bg-sky-50",     border: "border-sky-200"     },
-  land_property:    { label: "Land & Property",        Icon: Home,        color: "text-stone-700",  bg: "bg-stone-50",   border: "border-stone-200"   },
-  other:            { label: "Other Interests",        Icon: FileText,    color: "text-slate-600",  bg: "bg-slate-50",   border: "border-slate-200"   },
-};
-
-function categoryMeta(cat: string) {
-  return CATEGORIES[cat] ?? CATEGORIES.other;
-}
-
 // ── component ─────────────────────────────────────────────────────────────────
 
 export function DisclosuresClient({ byAlliance }: Props) {
@@ -88,7 +68,7 @@ export function DisclosuresClient({ byAlliance }: Props) {
                     (d.counterparty ?? "").toLowerCase().includes(q) ||
                     (d.description ?? "").toLowerCase().includes(q) ||
                     d.category.toLowerCase().includes(q) ||
-                    (categoryMeta(d.category).label).toLowerCase().includes(q),
+                    catMeta(d.category).label.toLowerCase().includes(q),
                 );
             if (matchedDisclosures.length === 0) return null;
             return { mp, disclosures: matchedDisclosures, totalValue };
@@ -172,15 +152,16 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
 
   return (
     <div className="bg-white rounded-xl border shadow-sm overflow-hidden">
-      <Link
-        href={`/mps/${mp.id}`}
-        className="flex items-center justify-between gap-2 px-4 py-3 border-b bg-slate-50/70 hover:bg-slate-100/70 transition-colors group"
-      >
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b bg-slate-50/70">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-semibold text-sm text-slate-900 group-hover:text-teal-700 transition-colors truncate">
+          <span className="font-semibold text-sm text-slate-900 truncate">
             {displayName}
           </span>
-          <PartyBadge party={mp.party} />
+          {partyAbbr(mp.party) && (
+            <span className={`shrink-0 border px-1.5 py-0.5 text-[10px] font-bold ${partyChipClass(partyAbbr(mp.party))}`}>
+              {partyAbbr(mp.party)}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           {totalValue > 0 && (
@@ -189,12 +170,12 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
             </span>
           )}
           <span className="text-[11px] text-slate-400">{rows.length}</span>
-          <ChevronRight size={13} className="text-slate-300 group-hover:text-teal-500 transition-colors" />
+          <ChevronRight size={13} className="text-slate-300" />
         </div>
-      </Link>
+      </div>
       <div className="divide-y divide-slate-100">
         {[...byCat.entries()].map(([cat, catRows]) => {
-          const { label, Icon, color, bg, border } = categoryMeta(cat);
+          const { label, Icon, color, bg, border } = catMeta(cat);
           return (
             <div key={cat} className="px-4 py-2.5">
               <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${bg} ${color} border ${border} mb-1.5`}>

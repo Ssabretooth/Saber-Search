@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Search, ArrowUpRight } from "lucide-react";
 import {
   fmtAmount, fmtDateShort, partyAbbr,
-  partyChipClass, partyDotClass, catMeta,
+  partyChipClass, partyDotClass, catMeta, cleanName,
 } from "@/lib/fmt";
 
 type FlagInputs = {
@@ -135,7 +135,7 @@ export function FlagsClient({ flags }: Props) {
                     href={`/flags/${flag.id}`}
                     className="text-sm font-semibold text-slate-900 hover:text-slate-600 truncate flex items-center gap-1 transition-colors"
                   >
-                    {flag.inputs.mp_name.replace(/^.*?,\s*/, "")}
+                    {cleanName(flag.inputs.mp_name)}
                     <ArrowUpRight size={10} className="opacity-30 shrink-0" />
                   </Link>
                 ) : (

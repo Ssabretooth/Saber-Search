@@ -1,6 +1,7 @@
 import { getSupabase } from "@/lib/supabase";
 import { Scale, Info } from "lucide-react";
 import { TendersClient } from "./TendersClient";
+import { fmtAmount, PARTY_CHIP, partyAbbr } from "@/lib/fmt";
 
 export const dynamic = "force-dynamic";
 
@@ -22,43 +23,9 @@ type ProcurementFlag = {
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
-function fmtAmount(zar: string | null | number): string {
-  if (!zar) return "—";
-  const n = typeof zar === "string" ? parseFloat(zar) : zar;
-  if (isNaN(n)) return "—";
-  if (n >= 1e9) return `R${(n / 1e9).toFixed(2)}B`;
-  if (n >= 1e6) return `R${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `R${(n / 1e3).toFixed(0)}K`;
-  return `R${n.toLocaleString("en-ZA")}`;
-}
-
-function fmtDate(d: string | null): string {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-ZA", { year: "numeric", month: "short", day: "numeric" });
-}
-
 /** Strip surrounding parens, normalise case for grouping */
 function normaliseKey(s: string): string {
   return s.replace(/^\(|\)$/g, "").trim().toUpperCase();
-}
-
-const PARTY_CHIP: Record<string, { bg: string; text: string; dot: string }> = {
-  ANC:   { bg: "bg-green-100",  text: "text-green-800",  dot: "bg-green-500"  },
-  DA:    { bg: "bg-blue-100",   text: "text-blue-800",   dot: "bg-blue-500"   },
-  EFF:   { bg: "bg-red-100",    text: "text-red-800",    dot: "bg-red-500"    },
-  MK:    { bg: "bg-purple-100", text: "text-purple-800", dot: "bg-purple-500" },
-  IFP:   { bg: "bg-orange-100", text: "text-orange-800", dot: "bg-orange-500" },
-};
-
-function partyAbbr(party: string | null): string {
-  if (!party) return "";
-  const u = party.toUpperCase();
-  if (u.includes("ANC")) return "ANC";
-  if (u.includes("DEMOCRATIC ALLIANCE") || u.startsWith("DA")) return "DA";
-  if (u.includes("EFF")) return "EFF";
-  if (u.includes("UMKHONTO") || /\bMK\b/.test(u)) return "MK";
-  if (u.includes("IFP")) return "IFP";
-  return "Other";
 }
 
 // ── page ─────────────────────────────────────────────────────────────────────
@@ -125,7 +92,7 @@ export default async function TendersPage() {
   const partyCounts: Record<string, number> = {};
   flags.forEach((f) => {
     if (!f.mp_name) return;
-    const a = partyAbbr(f.mp_party);
+    const a = partyAbbr(f.mp_party) ?? "Other";
     partyCounts[a] = (partyCounts[a] ?? 0) + 1;
   });
   const partyTotal = Object.values(partyCounts).reduce((s, v) => s + v, 0);

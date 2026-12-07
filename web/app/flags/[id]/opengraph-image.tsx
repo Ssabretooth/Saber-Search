@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
-import { getFlag, cleanName, fmtAmount } from "@/lib/get-flag";
+import { getFlag } from "@/lib/get-flag";
+import { cleanName, fmtAmount } from "@/lib/fmt";
 
 export const runtime = "edge";
 export const alt = "PublikEye — Procurement Relationship Flag";
