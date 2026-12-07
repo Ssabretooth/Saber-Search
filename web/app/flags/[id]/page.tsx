@@ -1,4 +1,3 @@
-import { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -6,55 +5,10 @@ import {
   ArrowLeft, ShieldAlert, Building2, TrendingUp,
   Briefcase, Wallet, Gift, Plane, FileText, Home,
 } from "lucide-react";
-import { getSupabase } from "@/lib/supabase";
+import { getFlag, cleanName, fmtAmount } from "@/lib/get-flag";
 import { ShareButton } from "./ShareButton";
 
 export const dynamic = "force-dynamic";
-
-// ── types ────────────────────────────────────────────────────────────────────
-
-type FlagInputs = {
-  mp_name?: string | null;
-  mp_party?: string | null;
-  tender_id?: string | null;
-  award_date?: string | null;
-  department?: string | null;
-  match_reason?: string | null;
-  tender_title?: string | null;
-  disclosure_id?: string | null;
-  tender_company?: string | null;
-  tender_amount_zar?: string | null;
-  disclosure_category?: string | null;
-  disclosure_counterparty?: string | null;
-};
-
-type Flag = {
-  id: string;
-  flag_type: string;
-  public_text: string | null;
-  rule_id: string | null;
-  subject_id: string | null;
-  inputs: FlagInputs | null;
-  computed_value: number | null;
-  reviewed_at: string | null;
-};
-
-// ── data fetcher (cached per request to avoid double-fetch for metadata) ─────
-
-const getFlag = cache(async (id: string): Promise<Flag | null> => {
-  // Validate UUID before hitting DB
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
-
-  const supabase = getSupabase();
-  const { data, error } = await supabase
-    .from("v_flags_public")
-    .select("id, flag_type, public_text, rule_id, subject_id, inputs, computed_value, reviewed_at")
-    .eq("id", id)
-    .single();
-
-  if (error || !data) return null;
-  return data as Flag;
-});
 
 // ── metadata ─────────────────────────────────────────────────────────────────
 
@@ -72,7 +26,7 @@ export async function generateMetadata(
   const dept = inputs.department ?? "";
 
   const title = name
-    ? `${name} × ${company} — R${amount} | PublikEye`
+    ? `${name} × ${company} — ${amount} | PublikEye`
     : `${company} tender flag — ${amount} | PublikEye`;
 
   const description = flag.public_text ??
@@ -89,7 +43,7 @@ export async function generateMetadata(
       type: "article",
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
     },
@@ -98,16 +52,6 @@ export async function generateMetadata(
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
-function fmtAmount(zar: string | null | undefined): string {
-  if (!zar) return "—";
-  const n = parseFloat(zar);
-  if (isNaN(n)) return "—";
-  if (n >= 1e9) return `R${(n / 1e9).toFixed(2)}B`;
-  if (n >= 1e6) return `R${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `R${(n / 1e3).toFixed(0)}K`;
-  return `R${n.toLocaleString("en-ZA")}`;
-}
-
 function fmtDate(d: string | null | undefined): string {
   if (!d) return "—";
   return new Date(d).toLocaleDateString("en-ZA", {
@@ -115,20 +59,8 @@ function fmtDate(d: string | null | undefined): string {
   });
 }
 
-function cleanName(raw: string | null | undefined): string {
-  if (!raw) return "";
-  // "Surname, Mr. Firstname" → "Firstname Surname"
-  const parts = raw.split(",");
-  if (parts.length >= 2) {
-    const surname = parts[0].trim();
-    const rest = parts.slice(1).join(",").trim().replace(/^(Mr|Ms|Mrs|Dr|Prof|Adv)\.?\s*/i, "");
-    return `${rest} ${surname}`.trim();
-  }
-  return raw;
-}
-
-function partyAbbr(party: string | null | undefined): string {
-  if (!party) return null as unknown as string;
+function partyAbbr(party: string | null | undefined): string | null {
+  if (!party) return null;
   const u = party.toUpperCase();
   if (/\bANC\b/.test(u)) return "ANC";
   if (u.includes("DEMOCRATIC ALLIANCE") || /\bDA\b/.test(u)) return "DA";
@@ -179,7 +111,7 @@ export default async function FlagDetailPage(
   const inputs = flag.inputs ?? {};
   const name = cleanName(inputs.mp_name);
   const abbr = partyAbbr(inputs.mp_party);
-  const partyChip = PARTY_COLOR[abbr] ?? "bg-slate-100 text-slate-700 border-slate-200";
+  const partyChip = abbr ? (PARTY_COLOR[abbr] ?? "bg-slate-100 text-slate-700 border-slate-200") : null;
   const { label: catLabel, Icon: CatIcon, color: catColor } = catMeta(inputs.disclosure_category);
   const amount = fmtAmount(inputs.tender_amount_zar);
   const pageUrl = `https://publikeye.org/flags/${id}`;
@@ -188,67 +120,74 @@ export default async function FlagDetailPage(
     <div className="min-h-screen bg-[#F4F2ED]">
 
       {/* ── header ── */}
-      <div className="bg-[#111827] text-white px-6 py-8 md:px-10">
+      <div className="bg-[#0d0d0d] text-white px-6 py-8 md:px-10">
         <div className="max-w-2xl mx-auto">
           <Link
             href="/flags"
-            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 mb-5 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs text-stone-500 hover:text-stone-300 mb-6 transition-colors tracking-wide"
           >
-            <ArrowLeft size={12} /> Alerts &amp; Flags
+            <ArrowLeft size={11} /> ALERTS &amp; FLAGS
           </Link>
 
-          <div className="flex items-center gap-2 mb-3">
-            <ShieldAlert size={13} className="text-red-400" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-red-400">
+          {/* flag type label */}
+          <div className="flex items-center gap-2 mb-4">
+            <ShieldAlert size={12} className="text-red-500" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-red-500">
               Procurement Relationship
             </span>
           </div>
 
-          <h1 className="text-2xl md:text-3xl font-black tracking-tight leading-tight text-white mb-4">
-            {name || "Unknown MP"} ×{" "}
-            <span className="text-red-400">
-              {inputs.tender_company ?? "Unknown Company"}
-            </span>
+          {/* names */}
+          <h1 className="text-3xl md:text-4xl font-black tracking-tight leading-tight text-white mb-1">
+            {name || "Unknown Member"}
           </h1>
-
-          {/* amount hero */}
-          <div className="text-5xl font-black tabular-nums text-white mb-1">
-            {amount}
-          </div>
-          <p className="text-sm text-slate-400">
-            awarded by {inputs.department ?? "—"}
+          <p className="text-xl md:text-2xl font-black tracking-tight text-red-500 mb-6">
+            {inputs.tender_company ?? "Unknown Company"}
           </p>
+
+          {/* amount */}
+          <div className="border-t border-white/10 pt-5">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-stone-500 mb-1">
+              Tender value
+            </p>
+            <p className="text-5xl md:text-6xl font-black tabular-nums text-white leading-none">
+              {amount}
+            </p>
+            {inputs.department && (
+              <p className="text-sm text-stone-400 mt-2 leading-snug">
+                awarded by {inputs.department}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
       {/* ── body ── */}
-      <div className="max-w-2xl mx-auto px-6 md:px-10 py-8 space-y-5">
+      <div className="max-w-2xl mx-auto px-6 md:px-10 py-8 space-y-4">
 
-        {/* fact grid */}
-        <div className="bg-white rounded-xl border border-stone-200 shadow-sm divide-y divide-stone-100">
+        {/* fact ledger */}
+        <div className="bg-white border border-stone-200 divide-y divide-stone-100">
           <Row label="Member of Parliament">
             <span className="font-semibold text-slate-900">{name || "—"}</span>
-            {abbr && (
-              <span className={`ml-2 rounded-full border px-2 py-0.5 text-[11px] font-bold ${partyChip}`}>
+            {abbr && partyChip && (
+              <span className={`ml-2 border rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${partyChip}`}>
                 {abbr}
               </span>
             )}
           </Row>
-          <Row label="Party">{inputs.mp_party ?? "—"}</Row>
+          <Row label="Political party">{inputs.mp_party ?? "—"}</Row>
           <Row label="Company">
-            <span className="font-semibold text-slate-900">
-              {inputs.tender_company ?? "—"}
-            </span>
+            <span className="font-semibold text-slate-900">{inputs.tender_company ?? "—"}</span>
           </Row>
-          <Row label="Tender title">{inputs.tender_title ?? "—"}</Row>
-          <Row label="Department / Entity">{inputs.department ?? "—"}</Row>
-          <Row label="Tender award date">{fmtDate(inputs.award_date)}</Row>
+          <Row label="Tender reference">{inputs.tender_title ?? "—"}</Row>
+          <Row label="Awarding entity">{inputs.department ?? "—"}</Row>
+          <Row label="Award date">{fmtDate(inputs.award_date)}</Row>
           <Row label="Amount awarded">
-            <span className="font-black tabular-nums text-slate-900">{amount}</span>
+            <span className="font-black tabular-nums text-slate-900 text-base">{amount}</span>
           </Row>
-          <Row label="Disclosed interest type">
-            <span className={`inline-flex items-center gap-1.5 font-semibold ${catColor}`}>
-              <CatIcon size={13} /> {catLabel}
+          <Row label="Declared interest type">
+            <span className={`inline-flex items-center gap-1.5 font-semibold text-sm ${catColor}`}>
+              <CatIcon size={12} /> {catLabel}
             </span>
           </Row>
           <Row label="Declared counterparty">
@@ -261,57 +200,62 @@ export default async function FlagDetailPage(
 
         {/* narrative */}
         {flag.public_text && (
-          <div className="bg-white rounded-xl border border-stone-200 shadow-sm px-5 py-4">
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-2">
-              Summary
+          <div className="bg-white border border-stone-200 px-5 py-4">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-2">
+              Auto-generated summary
             </p>
             <p className="text-sm text-slate-700 leading-relaxed">{flag.public_text}</p>
           </div>
         )}
 
-        {/* share */}
-        <div className="flex items-center gap-3">
+        {/* actions */}
+        <div className="flex items-center gap-3 pt-1">
           <ShareButton url={pageUrl} />
-          {flag.subject_id && (
-            <Link
-              href={`/disclosures`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-50 transition-colors"
-            >
-              View all disclosures
-            </Link>
-          )}
+          <Link
+            href="/disclosures"
+            className="inline-flex items-center gap-1.5 border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-50 transition-colors"
+          >
+            All disclosures
+          </Link>
+          <Link
+            href="/tenders"
+            className="inline-flex items-center gap-1.5 border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-50 transition-colors"
+          >
+            Tender database
+          </Link>
         </div>
 
         {/* legal disclaimer */}
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-700 mb-1">
+        <div className="border-l-2 border-amber-400 bg-amber-50 px-5 py-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-1.5">
             Important notice
           </p>
           <p className="text-xs text-amber-800 leading-relaxed">
-            This flag is auto-generated by cross-referencing public records and does not constitute
-            a finding of wrongdoing, corruption, or any breach of law. A declared interest in a
-            company that received a government tender may have a lawful explanation. This information
-            is sourced from the Parliament Register of Members&apos; Interests and the National
-            Treasury eTenders database — both official public records. Statistical observations are
-            not allegations.
+            This flag is auto-generated by cross-referencing official public records and does
+            not constitute a finding of wrongdoing, corruption, or any breach of law. A declared
+            interest in a company that received a government tender may have a lawful explanation.
+            Source data: Parliament Register of Members&apos; Interests and the National Treasury
+            eTenders database. Statistical observations are not allegations.
           </p>
         </div>
 
-        <p className="text-[11px] text-slate-400 text-center">
-          Flag ID: {id} · Source: Parliament Register of Members&apos; Interests &amp; National Treasury OCDS
+        <p className="text-[10px] text-stone-400 font-mono">
+          Flag ID: {id}
         </p>
       </div>
     </div>
   );
 }
 
-// ── Row component ─────────────────────────────────────────────────────────────
+// ── Row ───────────────────────────────────────────────────────────────────────
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 px-5 py-3">
-      <span className="text-xs font-medium text-slate-400 shrink-0 w-40">{label}</span>
-      <span className="text-sm text-slate-700 text-right">{children}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-400 shrink-0 w-44 pt-0.5">
+        {label}
+      </span>
+      <span className="text-sm text-slate-800 text-right">{children}</span>
     </div>
   );
 }
