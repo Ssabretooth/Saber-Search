@@ -106,42 +106,40 @@ export default async function FlagsPage() {
 
 
   return (
-    <div className="min-h-screen bg-[#f6f8fc]">
+    <div className="min-h-screen bg-[#f6f8fc] overflow-x-hidden">
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <div className="bg-[#0047b9] px-6 pt-14 pb-12 md:px-10">
+      <div className="bg-[#0047b9] px-4 pt-8 pb-8 md:px-10 md:pt-14 md:pb-12">
         <div className="max-w-5xl mx-auto">
 
-          {/* Category — quiet, precise */}
-          <p className="text-[11px] font-medium tracking-[0.22em] text-white/50 uppercase mb-7">
+          <p className="text-[9px] font-medium tracking-[0.22em] text-white/50 uppercase mb-5 md:mb-7">
             Accountability Intelligence
           </p>
 
-          {/* Headline — single voice, no gimmick */}
-          <h1 className="font-serif text-5xl md:text-6xl font-bold tracking-tight text-white leading-[1.04] mb-5">
+          <h1 className="font-serif text-3xl md:text-6xl font-bold tracking-tight text-white leading-[1.04] mb-4 md:mb-5">
             Alerts &amp; Flags
           </h1>
 
-          {/* Body */}
-          <p className="text-white/55 text-sm md:text-[15px] max-w-lg leading-relaxed mb-12">
+          <p className="text-white/55 text-sm max-w-lg leading-relaxed mb-8 md:mb-12">
             Cross-referencing MP disclosures against government procurement data,
             company registries, and financial thresholds. Each flag is a starting
             point, not a verdict.
           </p>
 
           {/* Stats — hairline-separated, no card chrome */}
-          <div className="flex flex-wrap gap-y-8 divide-x divide-white/[0.12]">
+          {/* stats — 2×2 grid on mobile, hairline-divided row on desktop */}
+          <div className="grid grid-cols-2 gap-px bg-white/10 md:bg-transparent md:flex md:flex-wrap md:gap-y-6 md:divide-x md:divide-white/[0.12]">
             {[
               { label: "Total alerts",       value: totalFlags.toString() },
               { label: "Active rule types",  value: activeTypes.toString() },
               { label: "Rules in pipeline",  value: Object.keys(FLAG_TYPE_META).length.toString() },
               { label: "Total flagged value",value: fmtAmount(totalProcValue.toString()) },
             ].map(({ label, value }) => (
-              <div key={label} className="flex-1 min-w-[120px] pl-6 first:pl-0">
-                <div className="text-3xl md:text-[2.5rem] font-semibold text-white tabular-nums tracking-tight leading-none">
+              <div key={label} className="bg-white/5 md:bg-transparent flex-1 min-w-[100px] p-3 md:p-0 md:pl-6 md:first:pl-0">
+                <div className="text-xl md:text-[2.5rem] font-semibold text-white tabular-nums tracking-tight leading-none">
                   {value}
                 </div>
-                <div className="text-[11px] text-white/40 mt-2 tracking-[0.08em]">{label}</div>
+                <div className="text-[10px] text-white/40 mt-1.5 md:mt-2 tracking-[0.06em]">{label}</div>
               </div>
             ))}
           </div>
@@ -149,7 +147,7 @@ export default async function FlagsPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 md:px-10 py-8 space-y-8">
+      <div className="max-w-5xl mx-auto px-4 md:px-10 py-6 md:py-8 space-y-6 md:space-y-8">
 
         {/* ── RULE TYPE CARDS ──────────────────────────────────────────── */}
         <section>
@@ -213,11 +211,11 @@ export default async function FlagsPage() {
               { label: "OpenSanctions PEP / family graph", source: "opensanctions.org", status: "planned", detail: "Family & associate relationships" },
               { label: "Municipal awarded contract registers", source: "Various metros", status: "planned", detail: "MFMA quarterly registers" },
             ].map(({ label, source, status, detail }) => (
-              <div key={label} className="flex items-center gap-4 px-5 py-3">
-                <Database size={13} className={status === "live" ? "text-emerald-500" : "text-[#c5cad6]"} />
+              <div key={label} className="flex items-center gap-3 px-4 py-3">
+                <Database size={12} className={`shrink-0 ${status === "live" ? "text-emerald-500" : "text-[#c5cad6]"}`} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-[#1c2333]">{label}</p>
-                  <p className="text-xs text-[#8891a6]">{source} · {detail}</p>
+                  <p className="text-xs md:text-sm font-medium text-[#1c2333] leading-snug">{label}</p>
+                  <p className="text-[10px] md:text-xs text-[#8891a6] truncate">{source} · {detail}</p>
                 </div>
                 <span className={`shrink-0 text-[10px] font-semibold uppercase tracking-wide rounded-full px-2.5 py-1 ${
                   status === "live"

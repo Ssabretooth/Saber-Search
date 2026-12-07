@@ -62,32 +62,32 @@ export function FlagsClient({ flags }: Props) {
   if (deduped.length === 0) return null;
 
   return (
-    <section>
-      {/* toolbar */}
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-[#8891a6]">
-          {deduped.length} unique MP × company pairs
+    <section className="overflow-x-hidden">
+      {/* toolbar — count left, sort right; "Full tender analysis" desktop only */}
+      <div className="flex items-center justify-between gap-2 mb-3 min-w-0">
+        <span className="text-[10px] font-bold uppercase tracking-widest text-[#8891a6] truncate shrink">
+          {deduped.length} pairs
         </span>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center gap-0 border border-[#dde3ee] bg-white">
             <ArrowDownUp size={9} className="text-[#8891a6] ml-2" />
             {(["value", "latest"] as SortMode[]).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setSortMode(mode)}
-                className={`px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                className={`px-2 py-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors ${
                   sortMode === mode
                     ? "bg-[#0047b9] text-[#f0f4fb]"
                     : "text-[#5b6478] hover:bg-[#f8faff]"
                 }`}
               >
-                {mode === "value" ? "By value" : "Latest"}
+                {mode === "value" ? "Value" : "Latest"}
               </button>
             ))}
           </div>
           <Link
             href="/tenders"
-            className="text-[11px] font-semibold text-[#8891a6] hover:text-[#0047b9] flex items-center gap-1 transition-colors"
+            className="hidden md:flex text-[11px] font-semibold text-[#8891a6] hover:text-[#0047b9] items-center gap-1 transition-colors"
           >
             Full tender analysis <ArrowUpRight size={10} />
           </Link>
@@ -204,7 +204,7 @@ export function FlagsClient({ flags }: Props) {
                 </td>
 
                 {/* amount */}
-                <td className="py-3 pr-4 text-right whitespace-nowrap border-r border-[#eef1f7]">
+                <td className="py-3 pr-3 md:pr-4 text-right whitespace-nowrap md:border-r md:border-[#eef1f7]">
                   <span className={`text-sm font-black font-mono ${heatColor}`}>
                     {fmtAmount(flag.inputs?.tender_amount_zar)}
                   </span>
