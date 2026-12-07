@@ -143,13 +143,29 @@ mp_by_id = {m["id"]: m for m in mps_raw}
 
 # ── matching ──────────────────────────────────────────────────────────────────
 
+# Categories that represent gifts/benefits rather than financial interests in a company.
+# These cannot constitute a procurement relationship and must never generate flags.
+EXCLUDED_CATEGORIES = {
+    "gift_hospitality", "gifts", "hospitality",
+    "foreign_travel", "travel", "sponsored_travel",
+    "benefits", "other_benefits",
+    "food_drink", "entertainment",
+}
+
 print("\nRunning cross-reference…")
 flags: list[dict] = []
 seen: set[tuple] = set()  # (mp_id, tender_id)
+skipped_category = 0
+skipped_null_mp = 0
 
 for disc in disc_raw:
     cpty = disc["counterparty"]
     if not cpty or len(cpty.strip()) < 4:
+        continue
+
+    # Skip gift/hospitality/travel disclosures — not a financial interest in the company
+    if disc.get("category", "").lower() in EXCLUDED_CATEGORIES:
+        skipped_category += 1
         continue
 
     for tender in tenders_raw:
@@ -165,6 +181,11 @@ for disc in disc_raw:
         seen.add(key)
 
         mp = mp_by_id.get(mp_id, {})
+
+        # Cannot attribute a flag without an identified MP
+        if not mp.get("full_name"):
+            skipped_null_mp += 1
+            continue
         amount = tender.get("amount_zar")
         amount_str = f"R{int(float(amount)):,}" if amount else "unknown amount"
         flags.append({
@@ -196,6 +217,8 @@ for disc in disc_raw:
         })
 
 print(f"  {len(flags)} potential procurement relationships found")
+print(f"  {skipped_category} disclosures skipped (gift/travel category)")
+print(f"  {skipped_null_mp} matches skipped (MP identity unresolvable)")
 
 if not flags:
     print("No matches — nothing to write.")
