@@ -26,7 +26,6 @@ export function DisclosuresClient({ byAlliance }: Props) {
           .map(({ mp, disclosures, totalValue }) => {
             const name = (mp.known_as ?? mp.full_name).toLowerCase();
             const party = (mp.party ?? "").toLowerCase();
-            // Keep the MP if name/party matches, or any disclosure counterparty/description/category matches
             const mpMatches = name.includes(q) || party.includes(q);
             const matchedDisclosures = mpMatches
               ? disclosures
@@ -56,17 +55,17 @@ export function DisclosuresClient({ byAlliance }: Props) {
       {/* Search bar */}
       <div className="max-w-4xl mx-auto px-3 sm:px-4 pt-4 pb-2">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9490]" />
           <input
             type="search"
             placeholder="Search MP name, party, company, description, interest type…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-sm"
+            className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-[#D6D2C4] focus:outline-none focus:ring-1 focus:ring-[#1A3832]"
           />
         </div>
         {q && (
-          <p className="text-xs text-slate-500 mt-2">
+          <p className="text-xs text-[#9A9490] mt-2">
             {totalMps} member{totalMps !== 1 ? "s" : ""} · {totalDisclosures} disclosure{totalDisclosures !== 1 ? "s" : ""} match
           </p>
         )}
@@ -75,32 +74,34 @@ export function DisclosuresClient({ byAlliance }: Props) {
       {/* Feed */}
       <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 space-y-8">
         {filtered.length === 0 && (
-          <div className="text-center py-16 text-slate-400">
-            <Search className="w-8 h-8 mx-auto mb-3 opacity-40" />
+          <div className="text-center py-16 text-[#9A9490]">
+            <Search className="w-8 h-8 mx-auto mb-3 opacity-30" />
             <p className="text-sm">No disclosures match your search.</p>
           </div>
         )}
 
         {filtered.map(({ alliance, groups: allianceGroups }) => (
-          <details key={alliance.key} open className="group">
-            <summary className={`flex items-center justify-between px-4 py-2.5 rounded-xl ${alliance.bg} border ${alliance.border} cursor-pointer list-none select-none`}>
-              <div className="flex items-center gap-2">
-                <span className={`text-[11px] transition-transform group-open:rotate-90 mr-0.5 ${alliance.accent} opacity-50`}>▶</span>
-                <span className={`text-xs font-black uppercase tracking-widest ${alliance.accent}`}>{alliance.abbr}</span>
-                <span className={`hidden sm:inline text-xs font-semibold ${alliance.accent} opacity-70`}>
-                  · {alliance.label}
-                </span>
-              </div>
-              <span className={`text-xs font-semibold ${alliance.accent} opacity-60`}>
+          <section key={alliance.key}>
+            {/* Alliance section header — hairline rule, no background fill */}
+            <div className="flex items-center gap-4 mb-4">
+              <span className="text-[11px] font-black uppercase tracking-[0.22em] text-[#1A3832]">
+                {alliance.abbr}
+              </span>
+              <span className="text-[11px] font-semibold text-[#9A9490] hidden sm:inline">
+                {alliance.label}
+              </span>
+              <div className="flex-1 h-px bg-[#D6D2C4]" />
+              <span className="text-[10px] font-semibold text-[#9A9490]">
                 {allianceGroups.length} member{allianceGroups.length !== 1 ? "s" : ""}
               </span>
-            </summary>
-            <div className="mt-3 space-y-3">
+            </div>
+
+            <div className="space-y-3">
               {allianceGroups.map(({ mp, disclosures: rows, totalValue }) => (
                 <MPCard key={mp.id} mp={mp} rows={rows} totalValue={totalValue} highlight={q} />
               ))}
             </div>
-          </details>
+          </section>
         ))}
       </div>
     </>
@@ -109,7 +110,6 @@ export function DisclosuresClient({ byAlliance }: Props) {
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
-// Atomic noise tokens from the PDF parser
 const NA_TOKENS = new Set([
   "n/a", "na", "none", "nil", "not applicable", "-", "—",
   "nothing to disclose", "no disclosure", "not disclosed", "no",
@@ -120,8 +120,6 @@ function isBlank(s: string | null | undefined): boolean {
   const t = s.trim().toLowerCase();
   if (t === "") return true;
   if (NA_TOKENS.has(t)) return true;
-  // Handle compound parser strings like "Nothing to disclose — N/A" or "N/A — N/A"
-  // Split on common separators; if every segment is a noise token → blank
   const parts = t.split(/\s*[—\-·\/,;]\s*/).map((p) => p.trim()).filter(Boolean);
   return parts.length > 0 && parts.every((p) => NA_TOKENS.has(p));
 }
@@ -136,7 +134,6 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
   const displayName = mp.known_as ?? mp.full_name;
   const abbr = partyAbbr(mp.party);
 
-  // Group by category, filtering out blank rows
   const byCat = new Map<string, Disclosure[]>();
   for (const r of rows) {
     if (!hasContent(r)) continue;
@@ -144,16 +141,16 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
     byCat.get(r.category)!.push(r);
   }
 
-  // Skip card entirely if nothing meaningful to show
   if (byCat.size === 0) return null;
 
   const visibleCount = [...byCat.values()].reduce((s, arr) => s + arr.length, 0);
 
   return (
-    <div className="bg-white rounded-xl border shadow-sm overflow-hidden">
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b bg-slate-50/70">
+    <div className="bg-[#F5F3EC] border border-[#D6D2C4] overflow-hidden">
+      {/* card header */}
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#D6D2C4]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-semibold text-sm text-slate-900 truncate">
+          <span className="font-serif font-semibold text-sm text-[#1C1917] truncate">
             {displayName}
           </span>
           {abbr && (
@@ -164,20 +161,23 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           {totalValue > 0 && (
-            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full tabular-nums">
+            <span className="text-[11px] font-mono font-semibold text-[#1A3832] border border-[#1A3832] px-1.5 py-0.5 tabular-nums">
               R{totalValue.toLocaleString("en-ZA", { maximumFractionDigits: 0 })}
             </span>
           )}
-          <span className="text-[11px] text-slate-400">{visibleCount}</span>
-          <ChevronRight size={13} className="text-slate-300" />
+          <span className="text-[11px] text-[#9A9490] font-mono">{visibleCount}</span>
+          <ChevronRight size={13} className="text-[#C4BEB5]" />
         </div>
       </div>
-      <div className="divide-y divide-slate-100">
+
+      {/* disclosure rows */}
+      <div className="divide-y divide-[#EAE6DC]">
         {[...byCat.entries()].map(([cat, catRows]) => {
-          const { label, Icon, color, bg, border } = catMeta(cat);
+          const { label, Icon } = catMeta(cat);
           return (
             <div key={cat} className="px-4 py-2.5">
-              <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${bg} ${color} border ${border} mb-1.5`}>
+              {/* category label — single style: no rainbow */}
+              <div className="inline-flex items-center gap-1 border border-[#1A3832] text-[#1A3832] px-2 py-0.5 text-[10px] font-semibold mb-1.5">
                 <Icon size={10} />
                 {label}
               </div>
@@ -186,17 +186,17 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
                   <div key={r.id} className="flex items-baseline justify-between gap-3 text-xs">
                     <div className="min-w-0 flex-1">
                       {!isBlank(r.counterparty) && (
-                        <span className="font-medium text-slate-800">{r.counterparty}</span>
+                        <span className="font-medium text-[#1C1917]">{r.counterparty}</span>
                       )}
                       {!isBlank(r.counterparty) && !isBlank(r.description) && (
-                        <span className="text-slate-400 mx-1">·</span>
+                        <span className="text-[#C4BEB5] mx-1">·</span>
                       )}
                       {!isBlank(r.description) && (
-                        <span className="text-slate-500">{r.description}</span>
+                        <span className="text-[#6B6660]">{r.description}</span>
                       )}
                     </div>
                     {r.value_zar !== null && (
-                      <span className="font-semibold tabular-nums text-slate-800 whitespace-nowrap flex-shrink-0">
+                      <span className="font-mono font-semibold tabular-nums text-[#1C1917] whitespace-nowrap flex-shrink-0">
                         R{Number(r.value_zar).toLocaleString("en-ZA")}
                       </span>
                     )}

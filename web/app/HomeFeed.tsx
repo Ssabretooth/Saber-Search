@@ -108,11 +108,11 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
                   className={`w-full text-left flex items-center gap-4 px-5 py-4 transition-colors border-l-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A3832] focus-visible:ring-inset ${
                     isActive
                       ? "bg-[#EEF4F2] border-l-[#1A3832]"
-                      : "border-l-transparent hover:bg-[#F9F7F3]"
+                      : "border-l-transparent hover:border-l-[#1A3832] hover:bg-[#EEF4F2]"
                   }`}
                 >
-                  {/* index */}
-                  <span className="text-[11px] font-mono text-[#C4BEB5] w-4 shrink-0 text-right select-none">
+                  {/* index — large serif, light weight, recedes but anchors */}
+                  <span className="font-serif font-light text-[22px] leading-none text-[#D6D2C4] w-7 shrink-0 text-right select-none tabular-nums">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   {/* party dot */}
@@ -138,7 +138,7 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
                   </div>
                   {/* amount + party */}
                   <div className="shrink-0 text-right">
-                    <span className={`text-sm font-black tabular-nums ${heat}`}>
+                    <span className={`text-sm font-black font-mono tabular-nums ${heat}`}>
                       {amount}
                     </span>
                     {abbr && (
@@ -219,7 +219,10 @@ function FlagDetailPanel({ flag, onClose }: { flag: FeedFlag; onClose: () => voi
   };
 
   return (
-    <div className="border border-[#D6D2C4] bg-white">
+    <div
+      className="border border-[#D6D2C4] bg-white"
+      style={{ animation: "slideInPanel 180ms cubic-bezier(0.25,0,0,1) both" }}
+    >
 
       {/* panel header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#D6D2C4] bg-[#F5F3EC]">
