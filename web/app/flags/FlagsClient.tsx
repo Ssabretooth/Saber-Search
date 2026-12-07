@@ -124,7 +124,7 @@ export function FlagsClient({ flags }: Props) {
               Company
             </th>
             <th className="text-right pb-2 pr-4 text-[10px] font-bold uppercase tracking-widest text-[#0047b9]">
-              Value
+              Tender value
             </th>
             <th className="hidden md:table-cell text-left pb-2 pl-4 text-[10px] font-bold uppercase tracking-widest text-[#0047b9]">
               Interest
@@ -184,9 +184,12 @@ export function FlagsClient({ flags }: Props) {
                       </span>
                     )}
                   </div>
-                  {/* company shown on mobile only */}
+                  {/* company + interest type shown on mobile only */}
                   <p className="md:hidden text-xs text-[#8B1A1A] font-semibold truncate pl-4">
                     {(flag.inputs?.tender_company ?? "—").replace(/^\(|\)$/g, "")}
+                  </p>
+                  <p className="md:hidden text-[10px] text-[#0047b9] font-semibold pl-4 mt-0.5">
+                    {catLabel}
                   </p>
                 </td>
 
@@ -204,6 +207,9 @@ export function FlagsClient({ flags }: Props) {
                 <td className="py-3 pr-4 text-right whitespace-nowrap border-r border-[#eef1f7]">
                   <span className={`text-sm font-black font-mono ${heatColor}`}>
                     {fmtAmount(flag.inputs?.tender_amount_zar)}
+                  </span>
+                  <span className="block text-[10px] text-[#8891a6] uppercase tracking-wide">
+                    contract value
                   </span>
                   {flag.inputs?.award_date && (
                     <span className="block text-[11px] text-[#8891a6] font-mono">

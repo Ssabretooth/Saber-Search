@@ -195,9 +195,11 @@ for disc in disc_raw:
             "rule_id": "tender_disclosure_match",
             "rule_version": "1.0",
             "public_text": (
-                f"{mp.get('full_name', 'Unknown MP')} has a {disc['category']} interest in "
-                f"{cpty!r}, which was awarded a government tender worth {amount_str} "
-                f"by {tender.get('department', 'a department')}."
+                f"{mp.get('full_name', 'Unknown MP')} declared a {disc['category'].replace('_', ' ')} "
+                f"interest in {cpty!r} in the parliamentary register. "
+                f"{cpty!r} was separately awarded a government contract worth {amount_str} "
+                f"by {tender.get('department', 'a government department')}. "
+                f"This flag does not imply that the MP received any personal benefit from the contract."
             ),
             "inputs": {
                 "tender_id": tender_id,
