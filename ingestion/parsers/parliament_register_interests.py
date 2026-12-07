@@ -57,6 +57,13 @@ _SA_PROVINCE_RE = re.compile(
 _PLACEHOLDER = re.compile(
     r"^\s*(nothing to disclose|none|n/a|not applicable|no disclosure)\s*$", re.I
 )
+
+# Single-column blank tokens — checked per cell in _build_disclosure so that a
+# row like "None  N/A" doesn't survive as counterparty="None", description="N/A".
+_COL_BLANK = frozenset([
+    "none", "n/a", "na", "nil", "not applicable",
+    "nothing to disclose", "no disclosure", "no", "-", "—",
+])
 # Catches street addresses like "18 Acacia Road" that may appear in the description
 # column due to PDF column-boundary misreads on some MPs' Section 9/11 entries.
 _STREET_ADDR_RE = re.compile(
@@ -120,6 +127,9 @@ def _build_disclosure(
         val = row[i] if i < len(row) else None
         if not val or not role:
             continue
+        # Skip cells whose value is just a placeholder token (None, N/A, nil…)
+        if val.strip().lower() in _COL_BLANK:
+            continue
         if role == "counterparty":
             cpty_parts.append(val)
         elif role == "description":
@@ -182,6 +192,9 @@ class ParliamentRegisterInterestsParser(BaseParser):
         except Exception as e:
             raise ParserSpecGap(f"PDF extraction failed: {e}")
 
+        return self._parse_text(full_text)
+
+    def parse_text(self, full_text: str) -> ParsedDocument:
         return self._parse_text(full_text)
 
     def _parse_text(self, full_text: str) -> ParsedDocument:
