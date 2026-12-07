@@ -24,7 +24,7 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={cn("font-sans", geist.variable, lora.variable)}>
-      <body className="bg-[#FAFAF7] text-slate-900 antialiased">
+      <body className="bg-[#f6f8fc] text-[#1c2333] antialiased">
         <AuthProvider>
           <TooltipProvider>
             <div className="flex min-h-screen">

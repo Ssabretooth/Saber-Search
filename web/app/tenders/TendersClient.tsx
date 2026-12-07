@@ -48,51 +48,51 @@ export function TendersClient({ companies, maxAmount }: Props) {
     <div className="max-w-5xl mx-auto px-6 md:px-10 mt-6 pb-16 space-y-0">
       {/* search */}
       <div className="relative mb-6">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9490]" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8891a6]" />
         <input
           type="search"
           placeholder="Search company, MP name, party, department, interest type…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-[#D6D2C4] focus:outline-none focus:ring-1 focus:ring-[#1A3832]"
+          className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-[#dde3ee] rounded-[28px] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none focus:border-[#0047b9]"
         />
       </div>
       {search && (
-        <p className="text-xs text-[#9A9490] mb-4">
+        <p className="text-xs text-[#8891a6] mb-4">
           {filtered.length} of {companies.length} companies match
         </p>
       )}
 
       {/* column rule — desktop */}
-      <div className="hidden md:grid grid-cols-[3rem_1fr_10rem] gap-0 pb-2 border-b-2 border-[#1A3832] mb-0">
+      <div className="hidden md:grid grid-cols-[3rem_1fr_10rem] gap-0 pb-2 border-b-2 border-[#0047b9] mb-0">
         <span />
         {["Company / Awarding department", "Award value"].map((h) => (
-          <span key={h} className="text-[10px] font-bold uppercase tracking-widest text-[#1A3832]">{h}</span>
+          <span key={h} className="text-[10px] font-bold uppercase tracking-widest text-[#0047b9]">{h}</span>
         ))}
       </div>
 
-      <div className="divide-y divide-[#D6D2C4]">
+      <div className="divide-y divide-[#dde3ee]">
         {filtered.map((co, idx) => {
           const pct = maxAmount > 0 ? (co.amount / maxAmount) * 100 : 0;
           const rank = companies.indexOf(co) + 1;
           const heatAccent = co.amount >= 1e9 ? "#9B1C1C"
             : co.amount >= 5e8 ? "#92400E"
             : co.amount >= 1e8 ? "#78350F"
-            : "#1A3832";
+            : "#0047b9";
           const heatBar = co.amount >= 1e9 ? "bg-[#9B1C1C]"
             : co.amount >= 5e8 ? "bg-[#92400E]"
             : co.amount >= 1e8 ? "bg-amber-500"
-            : "bg-[#1A3832]";
+            : "bg-[#0047b9]";
 
           return (
             <div
               key={co.displayName + idx}
-              className="bg-[#F5F3EC] border-l-4 py-5 px-5 md:grid md:grid-cols-[3rem_1fr_10rem] md:gap-6 md:items-start"
+              className="bg-white rounded-xl border border-[#dde3ee] border-l-4 py-5 px-5 md:grid md:grid-cols-[3rem_1fr_10rem] md:gap-6 md:items-start"
               style={{ borderLeftColor: heatAccent }}
             >
               {/* rank spine */}
               <div className="hidden md:block pt-0.5">
-                <span className="font-serif font-light text-[26px] leading-none text-[#D6D2C4] select-none tabular-nums">
+                <span className="font-serif font-light text-[26px] leading-none text-[#dde3ee] select-none tabular-nums">
                   {String(rank).padStart(2, "0")}
                 </span>
               </div>
@@ -100,38 +100,38 @@ export function TendersClient({ companies, maxAmount }: Props) {
               {/* company block */}
               <div className="min-w-0">
                 <div className="flex items-baseline gap-3 mb-1 flex-wrap">
-                  <span className="md:hidden text-[11px] font-mono text-[#C4BEB5] select-none">
+                  <span className="md:hidden text-[11px] font-mono text-[#c5cad6] select-none">
                     #{String(rank).padStart(2, "0")}
                   </span>
-                  <h2 className="font-serif text-lg md:text-xl font-bold text-[#1C1917] leading-tight tracking-tight">
+                  <h2 className="font-serif text-lg md:text-xl font-bold text-[#1c2333] leading-tight tracking-tight">
                     {co.displayName}
                   </h2>
                 </div>
                 {co.department && (
-                  <p className="text-xs text-[#6B6660] mb-3">{co.department}</p>
+                  <p className="text-xs text-[#5b6478] mb-3">{co.department}</p>
                 )}
 
                 {/* value bar */}
-                <div className="h-1 bg-[#D6D2C4] mb-1 overflow-hidden">
+                <div className="h-1 bg-[#dde3ee] mb-1 overflow-hidden">
                   <div className={`h-full ${heatBar} transition-all`} style={{ width: `${pct}%` }} />
                 </div>
-                <p className="text-[10px] text-[#9A9490] mb-3">{pct.toFixed(0)}% of highest</p>
+                <p className="text-[10px] text-[#8891a6] mb-3">{pct.toFixed(0)}% of highest</p>
 
                 {/* MPs */}
                 {co.mps.length > 0 && (
                   <div className="mb-3">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#9A9490] mb-1.5">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#8891a6] mb-1.5">
                       {co.mps.length} MP{co.mps.length !== 1 ? "s" : ""} with declared interests
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {co.mps.map((mp) => {
                         const abbr = partyAbbr(mp.party);
-                        const chip = (abbr !== null && PARTY_CHIP[abbr]) || { bg: "bg-[#EAE6DC]", text: "text-[#4A4642]", dot: "bg-[#9A9490]", border: "" };
+                        const chip = (abbr !== null && PARTY_CHIP[abbr]) || { bg: "bg-[#eef1f7]", text: "text-[#374151]", dot: "bg-[#8891a6]", border: "" };
                         return (
                           <Link
                             key={mp.id}
                             href="/disclosures"
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-70 border border-[#D6D2C4] ${chip.bg} ${chip.text}`}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition-opacity hover:opacity-70 border border-[#dde3ee] ${chip.bg} ${chip.text}`}
                           >
                             <span className={`w-1.5 h-1.5 rounded-full ${chip.dot} shrink-0`} />
                             {cleanName(mp.name)}
@@ -150,7 +150,7 @@ export function TendersClient({ companies, maxAmount }: Props) {
                     {co.categories.map((cat) => (
                       <span
                         key={cat}
-                        className="border border-[#1A3832] text-[#1A3832] px-2 py-0.5 text-[10px] font-semibold"
+                        className="bg-[#e7f0fc] text-[#0047b9] rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
                       >
                         {catMeta(cat).label}
                       </span>
@@ -168,7 +168,7 @@ export function TendersClient({ companies, maxAmount }: Props) {
                   {fmtAmount(co.amount)}
                 </p>
                 {co.awardDate && (
-                  <p className="text-xs text-[#9A9490] font-mono mt-1">{fmtDate(co.awardDate)}</p>
+                  <p className="text-xs text-[#8891a6] font-mono mt-1">{fmtDate(co.awardDate)}</p>
                 )}
               </div>
             </div>
@@ -177,7 +177,7 @@ export function TendersClient({ companies, maxAmount }: Props) {
       </div>
 
       {filtered.length === 0 && (
-        <div className="py-16 text-center text-[#9A9490] border border-[#D6D2C4] bg-[#F5F3EC]">
+        <div className="py-16 text-center text-[#8891a6] border border-[#dde3ee] bg-[#f0f4fb]">
           <p className="text-sm">No companies match &ldquo;{search}&rdquo;</p>
         </div>
       )}

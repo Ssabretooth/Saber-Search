@@ -66,14 +66,14 @@ export default async function FlagDetailPage(
   const pageUrl = `https://publikeye.org/flags/${id}`;
 
   return (
-    <div className="min-h-screen bg-[#F4F2ED]">
+    <div className="min-h-screen bg-[#f6f8fc]">
 
       {/* ── header ── */}
       <div className="bg-[#0d0d0d] text-white px-6 py-8 md:px-10">
         <div className="max-w-2xl mx-auto">
           <Link
             href="/flags"
-            className="inline-flex items-center gap-1.5 text-xs text-stone-500 hover:text-stone-300 mb-6 transition-colors tracking-wide"
+            className="inline-flex items-center gap-1.5 text-xs text-[#7799cc] hover:text-white mb-6 transition-colors tracking-wide"
           >
             <ArrowLeft size={11} /> ALERTS &amp; FLAGS
           </Link>
@@ -96,14 +96,14 @@ export default async function FlagDetailPage(
 
           {/* amount */}
           <div className="border-t border-white/10 pt-5">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-stone-500 mb-1">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#7799cc] mb-1">
               Tender value
             </p>
             <p className="text-5xl md:text-6xl font-black tabular-nums text-white leading-none">
               {amount}
             </p>
             {inputs.department && (
-              <p className="text-sm text-stone-400 mt-2 leading-snug">
+              <p className="text-sm text-[#aabbee] mt-2 leading-snug">
                 awarded by {inputs.department}
               </p>
             )}
@@ -115,9 +115,9 @@ export default async function FlagDetailPage(
       <div className="max-w-2xl mx-auto px-6 md:px-10 py-8 space-y-4">
 
         {/* fact ledger */}
-        <div className="bg-white border border-stone-200 divide-y divide-stone-100">
+        <div className="bg-white border border-[#dde3ee] rounded-xl divide-y divide-[#eef1f7]">
           <Row label="Member of Parliament">
-            <span className="font-semibold text-slate-900">{name || "—"}</span>
+            <span className="font-semibold text-[#1c2333]">{name || "—"}</span>
             {abbr && partyChip && (
               <span className={`ml-2 border rounded-sm px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${partyChip}`}>
                 {abbr}
@@ -126,13 +126,13 @@ export default async function FlagDetailPage(
           </Row>
           <Row label="Political party">{inputs.mp_party ?? "—"}</Row>
           <Row label="Company">
-            <span className="font-semibold text-slate-900">{inputs.tender_company ?? "—"}</span>
+            <span className="font-semibold text-[#1c2333]">{inputs.tender_company ?? "—"}</span>
           </Row>
           <Row label="Tender reference">{inputs.tender_title ?? "—"}</Row>
           <Row label="Awarding entity">{inputs.department ?? "—"}</Row>
           <Row label="Award date">{fmtDate(inputs.award_date)}</Row>
           <Row label="Amount awarded">
-            <span className="font-black tabular-nums text-slate-900 text-base">{amount}</span>
+            <span className="font-black tabular-nums text-[#1c2333] text-base">{amount}</span>
           </Row>
           <Row label="Declared interest type">
             <span className={`inline-flex items-center gap-1.5 font-semibold text-sm ${catColor}`}>
@@ -157,11 +157,11 @@ export default async function FlagDetailPage(
 
         {/* narrative */}
         {flag.public_text && (
-          <div className="bg-white border border-stone-200 px-5 py-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-2">
+          <div className="bg-white border border-[#dde3ee] rounded-xl px-5 py-4">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#8891a6] mb-2">
               Auto-generated summary
             </p>
-            <p className="text-sm text-slate-700 leading-relaxed">{flag.public_text}</p>
+            <p className="text-sm text-[#5b6478] leading-relaxed">{flag.public_text}</p>
           </div>
         )}
 
@@ -170,24 +170,24 @@ export default async function FlagDetailPage(
           <ShareButton url={pageUrl} />
           <Link
             href="/disclosures"
-            className="inline-flex items-center gap-1.5 border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-50 transition-colors"
+            className="inline-flex items-center gap-1.5 border border-[#dde3ee] bg-white rounded-full px-4 py-1.5 text-xs font-semibold text-[#1c2333] hover:border-[#0047b9] hover:text-[#0047b9] transition-colors"
           >
             All disclosures
           </Link>
           <Link
             href="/tenders"
-            className="inline-flex items-center gap-1.5 border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-50 transition-colors"
+            className="inline-flex items-center gap-1.5 border border-[#dde3ee] bg-white rounded-full px-4 py-1.5 text-xs font-semibold text-[#1c2333] hover:border-[#0047b9] hover:text-[#0047b9] transition-colors"
           >
             Tender database
           </Link>
         </div>
 
         {/* legal disclaimer */}
-        <div className="border-l-2 border-amber-400 bg-amber-50 px-5 py-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-1.5">
+        <div className="border-l-2 border-[#93c5fd] bg-[#e7f0fc] rounded-xl px-5 py-4">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-[#0047b9] mb-1.5">
             Important notice
           </p>
-          <p className="text-xs text-amber-800 leading-relaxed">
+          <p className="text-xs text-[#374151] leading-relaxed">
             This flag is auto-generated by cross-referencing official public records and does
             not constitute a finding of wrongdoing, corruption, or any breach of law. A declared
             interest in a company that received a government tender may have a lawful explanation.
@@ -196,7 +196,7 @@ export default async function FlagDetailPage(
           </p>
         </div>
 
-        <p className="text-[10px] text-stone-400 font-mono">
+        <p className="text-[10px] text-[#8891a6] font-mono">
           Flag ID: {id}
         </p>
       </div>
@@ -235,8 +235,8 @@ function FlagTimeline({
   ];
 
   return (
-    <div className="bg-white border border-stone-200 px-5 py-4">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-4">
+    <div className="bg-white border border-[#dde3ee] rounded-xl px-5 py-4">
+      <p className="text-[10px] font-bold uppercase tracking-widest text-[#8891a6] mb-4">
         Timeline
       </p>
 
@@ -244,17 +244,17 @@ function FlagTimeline({
         {/* left node */}
         <div className="flex-1 text-left pr-4">
           <div className="inline-flex items-center gap-1.5 mb-1">
-            <span className="w-2 h-2 rounded-full bg-teal-500 shrink-0" />
-            <span className="text-xs font-semibold text-slate-800">{nodes[0].label}</span>
+            <span className="w-2 h-2 rounded-full bg-[#0047b9] shrink-0" />
+            <span className="text-xs font-semibold text-[#1c2333]">{nodes[0].label}</span>
           </div>
-          <p className="text-[11px] text-stone-500 pl-3.5">{nodes[0].sub}</p>
+          <p className="text-[11px] text-[#5b6478] pl-3.5">{nodes[0].sub}</p>
         </div>
 
         {/* connector */}
         <div className="flex flex-col items-center pt-1 shrink-0 w-16">
-          <div className="w-full h-px bg-stone-200 mt-1" />
+          <div className="w-full h-px bg-[#dde3ee] mt-1" />
           {disclosedFirst !== null && (
-            <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-stone-400">
+            <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-[#8891a6]">
               {disclosedFirst ? "→ then" : "← after"}
             </span>
           )}
@@ -263,15 +263,15 @@ function FlagTimeline({
         {/* right node */}
         <div className="flex-1 text-right pl-4">
           <div className="inline-flex items-center gap-1.5 mb-1 justify-end">
-            <span className="text-xs font-semibold text-slate-800">{nodes[1].label}</span>
+            <span className="text-xs font-semibold text-[#1c2333]">{nodes[1].label}</span>
             <span className="w-2 h-2 rounded-full bg-red-400 shrink-0" />
           </div>
-          <p className="text-[11px] text-stone-500 pr-0">{nodes[1].sub}</p>
+          <p className="text-[11px] text-[#5b6478] pr-0">{nodes[1].sub}</p>
         </div>
       </div>
 
       {disclosedFirst !== null && (
-        <p className="mt-3 text-[11px] text-stone-500 leading-relaxed border-t border-stone-100 pt-3">
+        <p className="mt-3 text-[11px] text-[#5b6478] leading-relaxed border-t border-[#eef1f7] pt-3">
           {disclosedFirst
             ? "The interest was declared before the tender was awarded — consistent with the obligation to disclose existing relationships."
             : "The tender was awarded before this register period. The declaration may cover a pre-existing relationship."}
@@ -286,10 +286,10 @@ function FlagTimeline({
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 px-5 py-3">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-400 shrink-0 w-44 pt-0.5">
+      <span className="text-[11px] font-semibold uppercase tracking-wide text-[#8891a6] shrink-0 w-44 pt-0.5">
         {label}
       </span>
-      <span className="text-sm text-slate-800 text-right">{children}</span>
+      <span className="text-sm text-[#1c2333] text-right">{children}</span>
     </div>
   );
 }

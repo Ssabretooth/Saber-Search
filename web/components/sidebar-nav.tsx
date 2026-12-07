@@ -72,22 +72,22 @@ export function SidebarNav() {
     <>
       {/* ── Desktop sidebar ── */}
       <aside
-        className={`hidden md:flex h-screen shrink-0 flex-col border-r border-stone-200 bg-[#FAFAF7] transition-all duration-200 ${
+        className={`hidden md:flex h-screen shrink-0 flex-col border-r border-[#dde3ee] bg-white transition-all duration-200 ${
           collapsed ? "w-14" : "w-52"
         }`}
       >
         {/* Logo + collapse toggle */}
-        <div className="flex items-center border-b border-stone-200 px-3 py-4 gap-2">
+        <div className="flex items-center border-b border-[#dde3ee] px-3 py-4 gap-2">
           <Link href="/" className="flex items-center gap-2.5 min-w-0">
             <Image src="/logo.jpg" alt="PublikEye" width={26} height={26} className="rounded-md shrink-0" />
             {!collapsed && (
-              <span className="text-sm font-semibold text-slate-900 truncate">PublikEye</span>
+              <span className="text-sm font-semibold text-[#1c2333] truncate">PublikEye</span>
             )}
           </Link>
           <button
             onClick={toggleCollapsed}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className={`ml-auto shrink-0 rounded-md p-1 text-slate-400 hover:bg-stone-100 hover:text-slate-700 transition-colors ${collapsed ? "mx-auto" : ""}`}
+            className={`ml-auto shrink-0 rounded-md p-1 text-[#8891a6] hover:bg-[#f0f4fb] hover:text-[#1c2333] transition-colors ${collapsed ? "mx-auto" : ""}`}
           >
             {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
           </button>
@@ -95,7 +95,7 @@ export function SidebarNav() {
 
         {/* Search */}
         {!collapsed && (
-          <div className="border-b border-stone-200 px-2 py-2">
+          <div className="border-b border-[#dde3ee] px-2 py-2">
             <GlobalSearch onNavigate={() => {}} />
           </div>
         )}
@@ -103,7 +103,7 @@ export function SidebarNav() {
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto px-2 py-4">
           {!collapsed && (
-            <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+            <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-widest text-[#8891a6]">
               Explore
             </p>
           )}
@@ -115,19 +115,19 @@ export function SidebarNav() {
                   <Link
                     href={href}
                     title={collapsed ? label : undefined}
-                    className={`flex items-center gap-2.5 rounded-md px-2 py-2 text-sm transition-colors ${
+                    className={`flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors ${
                       collapsed ? "justify-center" : ""
                     } ${
                       active
-                        ? "bg-teal-50 font-medium text-teal-700"
-                        : "text-slate-600 hover:bg-stone-100 hover:text-slate-900"
+                        ? "bg-[#e7f0fc] font-semibold text-[#0047b9]"
+                        : "text-[#5b6478] hover:bg-[#f0f4fb] hover:text-[#1c2333]"
                     }`}
                   >
-                    <Icon size={15} className={active ? "text-teal-600" : "text-slate-400"} />
+                    <Icon size={15} className={active ? "text-[#0047b9]" : "text-[#8891a6]"} />
                     {!collapsed && (
                       <>
                         {label}
-                        {active && <ChevronRight size={11} className="ml-auto text-teal-400" />}
+                        {active && <ChevronRight size={11} className="ml-auto text-[#0047b9]" />}
                       </>
                     )}
                   </Link>
@@ -138,21 +138,21 @@ export function SidebarNav() {
         </nav>
 
         {/* Account footer */}
-        <div className="border-t border-stone-200 p-2" ref={menuRef}>
+        <div className="border-t border-[#dde3ee] p-2" ref={menuRef}>
           {menuOpen && (
-            <div className={`mb-1 overflow-hidden rounded-lg border border-stone-200 bg-white shadow-lg ${collapsed ? "absolute bottom-16 left-14 w-44 z-50" : ""}`}>
+            <div className={`mb-1 overflow-hidden rounded-xl border border-[#dde3ee] bg-white shadow-lg ${collapsed ? "absolute bottom-16 left-14 w-44 z-50" : ""}`}>
               {accountLinks.map(({ href, label, icon: Icon }) => (
                 <Link
                   key={href}
                   href={href}
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-slate-700 hover:bg-stone-50"
+                  className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-[#1c2333] hover:bg-[#f0f4fb]"
                 >
-                  <Icon size={14} className="text-slate-400" />
+                  <Icon size={14} className="text-[#8891a6]" />
                   {label}
                 </Link>
               ))}
-              <div className="mx-3 my-1 h-px bg-stone-100" />
+              <div className="mx-3 my-1 h-px bg-[#eef1f7]" />
               <button
                 onClick={async () => {
                   setMenuOpen(false);
@@ -170,18 +170,18 @@ export function SidebarNav() {
           <button
             onClick={() => setMenuOpen((o) => !o)}
             title={collapsed ? (fullName || user.email || "Account") : undefined}
-            className={`flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left transition-colors hover:bg-stone-100 ${collapsed ? "justify-center" : ""}`}
+            className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors hover:bg-[#f0f4fb] ${collapsed ? "justify-center" : ""}`}
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-600 text-xs font-bold text-white">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0047b9] text-xs font-bold text-white">
               {initials}
             </span>
             {!collapsed && (
               <>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium text-slate-800">{fullName || user.email}</p>
-                  {fullName && <p className="truncate text-[10px] text-slate-400">{user.email}</p>}
+                  <p className="truncate text-xs font-medium text-[#1c2333]">{fullName || user.email}</p>
+                  {fullName && <p className="truncate text-[10px] text-[#8891a6]">{user.email}</p>}
                 </div>
-                <MoreHorizontal size={14} className="shrink-0 text-slate-400" />
+                <MoreHorizontal size={14} className="shrink-0 text-[#8891a6]" />
               </>
             )}
           </button>
@@ -189,7 +189,7 @@ export function SidebarNav() {
       </aside>
 
       {/* ── Mobile bottom tab bar ── */}
-      <nav className="fixed bottom-0 inset-x-0 z-50 flex border-t border-stone-200 bg-[#FAFAF7] md:hidden">
+      <nav className="fixed bottom-0 inset-x-0 z-50 flex border-t border-[#dde3ee] bg-white md:hidden">
         {sections.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
           return (
@@ -197,7 +197,7 @@ export function SidebarNav() {
               key={label}
               href={href}
               className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors ${
-                active ? "text-teal-600" : "text-slate-400"
+                active ? "text-[#0047b9]" : "text-[#8891a6]"
               }`}
             >
               <Icon size={20} />
@@ -211,29 +211,29 @@ export function SidebarNav() {
           <button
             onClick={() => setMenuOpen((o) => !o)}
             className={`flex flex-1 w-full flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors ${
-              menuOpen ? "text-teal-600" : "text-slate-400"
+              menuOpen ? "text-[#0047b9]" : "text-[#8891a6]"
             }`}
           >
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-[9px] font-bold text-white">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0047b9] text-[9px] font-bold text-white">
               {initials}
             </span>
             <span>Account</span>
           </button>
 
           {menuOpen && (
-            <div className="absolute bottom-full right-0 mb-1 w-44 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xl">
+            <div className="absolute bottom-full right-0 mb-1 w-44 overflow-hidden rounded-xl border border-[#dde3ee] bg-white shadow-xl">
               {accountLinks.map(({ href, label, icon: Icon }) => (
                 <Link
                   key={href}
                   href={href}
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-3 text-sm text-slate-700 hover:bg-stone-50"
+                  className="flex items-center gap-2.5 px-4 py-3 text-sm text-[#1c2333] hover:bg-[#f0f4fb]"
                 >
-                  <Icon size={14} className="text-slate-400" />
+                  <Icon size={14} className="text-[#8891a6]" />
                   {label}
                 </Link>
               ))}
-              <div className="mx-4 my-1 h-px bg-stone-100" />
+              <div className="mx-4 my-1 h-px bg-[#eef1f7]" />
               <button
                 onClick={async () => {
                   setMenuOpen(false);

@@ -80,36 +80,36 @@ export default async function TendersPage() {
   const partyTotal = Object.values(partyCounts).reduce((s, v) => s + v, 0);
 
   return (
-    <div className="min-h-screen bg-[#F4F2ED]">
+    <div className="min-h-screen bg-[#f6f8fc]">
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <div className="bg-[#1A3832] text-[#F5F3EC] px-6 py-12 md:px-10">
+      <div className="bg-[#0047b9] text-[#f0f4fb] px-6 py-12 md:px-10">
         <div className="max-w-5xl mx-auto">
           <div className="flex items-center gap-2 mb-4">
-            <Scale size={16} className="text-[#E8C07A]" />
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C07A]">Accountability Intelligence</span>
+            <Scale size={16} className="text-[#93c5fd]" />
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#93c5fd]">Accountability Intelligence</span>
           </div>
           <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight leading-none mb-3">
             Follow the<br />
-            <span className="text-[#E8C07A]">Tender.</span>
+            <span className="text-[#93c5fd]">Tender.</span>
           </h1>
-          <p className="text-[#8AADA4] text-sm max-w-xl leading-relaxed">
+          <p className="text-[#7799cc] text-sm max-w-xl leading-relaxed">
             Automated cross-reference of government tender awards against MPs' declared
             financial interests. A match signals a declared connection — not proof of
             wrongdoing, but a thread worth pulling.
           </p>
 
           {/* stat row */}
-          <div className="mt-8 grid grid-cols-2 gap-px bg-[#2D5848] overflow-hidden">
+          <div className="mt-8 grid grid-cols-2 gap-px bg-[#1a3a7a] overflow-hidden">
             {[
               { label: "Connections", value: totalFlagged.toString() },
               { label: "MPs involved", value: uniqueMps.toString() },
               { label: "Companies", value: uniqueCompanies.toString() },
               { label: "Total flagged value", value: fmtAmount(totalValue) },
             ].map(({ label, value }) => (
-              <div key={label} className="bg-[#142D27] px-5 py-5">
-                <div className="text-2xl md:text-3xl font-black font-mono tabular-nums text-[#F5F3EC]">{value}</div>
-                <div className="text-[11px] font-medium uppercase tracking-widest text-[#4A7060] mt-1">{label}</div>
+              <div key={label} className="bg-[#003494] px-5 py-5">
+                <div className="text-2xl md:text-3xl font-black font-mono tabular-nums text-[#f0f4fb]">{value}</div>
+                <div className="text-[11px] font-medium uppercase tracking-widest text-[#3366cc] mt-1">{label}</div>
               </div>
             ))}
           </div>
@@ -119,13 +119,13 @@ export default async function TendersPage() {
       {/* ── PARTY SPLIT ──────────────────────────────────────────────────── */}
       {partyTotal > 0 && (
         <div className="max-w-5xl mx-auto px-6 md:px-10 mt-6">
-          <div className="bg-[#F5F3EC] border border-[#D6D2C4] px-5 py-4">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400 mb-3">Party breakdown of flagged MPs</p>
+          <div className="bg-white border border-[#dde3ee] rounded-xl px-5 py-4">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#8891a6] mb-3">Party breakdown of flagged MPs</p>
             <div className="flex h-3 rounded-full overflow-hidden gap-px">
               {Object.entries(partyCounts)
                 .sort(([, a], [, b]) => b - a)
                 .map(([party, count]) => {
-                  const chip = PARTY_CHIP[party] ?? { dot: "bg-slate-400" };
+                  const chip = PARTY_CHIP[party] ?? { dot: "bg-[#8891a6]" };
                   return (
                     <div
                       key={party}
@@ -140,12 +140,12 @@ export default async function TendersPage() {
               {Object.entries(partyCounts)
                 .sort(([, a], [, b]) => b - a)
                 .map(([party, count]) => {
-                  const chip = PARTY_CHIP[party] ?? { bg: "bg-slate-100", text: "text-slate-700", dot: "bg-slate-400" };
+                  const chip = PARTY_CHIP[party] ?? { bg: "bg-[#f0f4fb]", text: "text-[#1c2333]", dot: "bg-[#8891a6]" };
                   return (
                     <div key={party} className="flex items-center gap-1.5">
                       <span className={`w-2.5 h-2.5 rounded-full ${chip.dot}`} />
-                      <span className="text-xs text-slate-600 font-medium">{party}</span>
-                      <span className="text-xs text-slate-400">{count}</span>
+                      <span className="text-xs text-[#5b6478] font-medium">{party}</span>
+                      <span className="text-xs text-[#8891a6]">{count}</span>
                     </div>
                   );
                 })}
@@ -156,9 +156,9 @@ export default async function TendersPage() {
 
       {/* ── DISCLAIMER ───────────────────────────────────────────────────── */}
       <div className="max-w-5xl mx-auto px-6 md:px-10 mt-4">
-        <div className="flex items-start gap-3 bg-[#F5F3EC] border border-[#D6D2C4] border-l-4 border-l-[#E8C07A] px-4 py-3">
-          <Info size={14} className="text-[#78350F] mt-0.5 shrink-0" />
-          <p className="text-xs text-[#4A4642] leading-relaxed">
+        <div className="flex items-start gap-3 bg-[#e7f0fc] border border-[#dde3ee] border-l-4 border-l-[#0047b9] rounded-xl px-4 py-3">
+          <Info size={14} className="text-[#0047b9] mt-0.5 shrink-0" />
+          <p className="text-xs text-[#374151] leading-relaxed">
             <strong>Algorithmic matching.</strong> Flags are generated by name-normalisation + fuzzy match, not manual verification.
             A flag means an MP <em>declared</em> an interest in a company that received a government contract — MPs are
             legally required to make these declarations. Absence of a flag does not mean no conflict exists.
@@ -174,7 +174,7 @@ export default async function TendersPage() {
 
       {/* footer */}
       <div className="max-w-5xl mx-auto px-6 md:px-10 pb-10 text-center">
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[#8891a6]">
           Sources: Parliament Register of Members&rsquo; Interests &middot; National Treasury OCDS API &middot; Open Contracting Partnership
           &middot; Data coverage: 2023–2026 &middot; {flags.length} connections computed across 6 964 tender awards
         </p>

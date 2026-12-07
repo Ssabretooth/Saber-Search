@@ -55,17 +55,17 @@ export function DisclosuresClient({ byAlliance }: Props) {
       {/* Search bar */}
       <div className="max-w-4xl mx-auto px-3 sm:px-4 pt-4 pb-2">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9490]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8891a6]" />
           <input
             type="search"
             placeholder="Search MP name, party, company, description, interest type…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-[#D6D2C4] focus:outline-none focus:ring-1 focus:ring-[#1A3832]"
+            className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-[#dde3ee] rounded-[28px] shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus:outline-none focus:border-[#0047b9]"
           />
         </div>
         {q && (
-          <p className="text-xs text-[#9A9490] mt-2">
+          <p className="text-xs text-[#8891a6] mt-2">
             {totalMps} member{totalMps !== 1 ? "s" : ""} · {totalDisclosures} disclosure{totalDisclosures !== 1 ? "s" : ""} match
           </p>
         )}
@@ -74,7 +74,7 @@ export function DisclosuresClient({ byAlliance }: Props) {
       {/* Feed */}
       <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 space-y-8">
         {filtered.length === 0 && (
-          <div className="text-center py-16 text-[#9A9490]">
+          <div className="text-center py-16 text-[#8891a6]">
             <Search className="w-8 h-8 mx-auto mb-3 opacity-30" />
             <p className="text-sm">No disclosures match your search.</p>
           </div>
@@ -84,14 +84,14 @@ export function DisclosuresClient({ byAlliance }: Props) {
           <section key={alliance.key}>
             {/* Alliance section header — hairline rule, no background fill */}
             <div className="flex items-center gap-4 mb-4">
-              <span className="text-[11px] font-black uppercase tracking-[0.22em] text-[#1A3832]">
+              <span className="text-[11px] font-black uppercase tracking-[0.22em] text-[#0047b9]">
                 {alliance.abbr}
               </span>
-              <span className="text-[11px] font-semibold text-[#9A9490] hidden sm:inline">
+              <span className="text-[11px] font-semibold text-[#8891a6] hidden sm:inline">
                 {alliance.label}
               </span>
-              <div className="flex-1 h-px bg-[#D6D2C4]" />
-              <span className="text-[10px] font-semibold text-[#9A9490]">
+              <div className="flex-1 h-px bg-[#dde3ee]" />
+              <span className="text-[10px] font-semibold text-[#8891a6]">
                 {allianceGroups.length} member{allianceGroups.length !== 1 ? "s" : ""}
               </span>
             </div>
@@ -146,11 +146,11 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
   const visibleCount = [...byCat.values()].reduce((s, arr) => s + arr.length, 0);
 
   return (
-    <div className="bg-[#F5F3EC] border border-[#D6D2C4] overflow-hidden">
+    <div className="bg-white border border-[#dde3ee] rounded-xl overflow-hidden">
       {/* card header */}
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#D6D2C4]">
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#dde3ee]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-serif font-semibold text-sm text-[#1C1917] truncate">
+          <span className="font-serif font-semibold text-sm text-[#1c2333] truncate">
             {displayName}
           </span>
           {abbr && (
@@ -161,23 +161,23 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           {totalValue > 0 && (
-            <span className="text-[11px] font-mono font-semibold text-[#1A3832] border border-[#1A3832] px-1.5 py-0.5 tabular-nums">
+            <span className="text-[11px] font-mono font-semibold text-[#0047b9] border border-[#0047b9] px-1.5 py-0.5 tabular-nums">
               R{totalValue.toLocaleString("en-ZA", { maximumFractionDigits: 0 })}
             </span>
           )}
-          <span className="text-[11px] text-[#9A9490] font-mono">{visibleCount}</span>
-          <ChevronRight size={13} className="text-[#C4BEB5]" />
+          <span className="text-[11px] text-[#8891a6] font-mono">{visibleCount}</span>
+          <ChevronRight size={13} className="text-[#c5cad6]" />
         </div>
       </div>
 
       {/* disclosure rows */}
-      <div className="divide-y divide-[#EAE6DC]">
+      <div className="divide-y divide-[#eef1f7]">
         {[...byCat.entries()].map(([cat, catRows]) => {
           const { label, Icon } = catMeta(cat);
           return (
             <div key={cat} className="px-4 py-2.5">
               {/* category label — single style: no rainbow */}
-              <div className="inline-flex items-center gap-1 border border-[#1A3832] text-[#1A3832] px-2 py-0.5 text-[10px] font-semibold mb-1.5">
+              <div className="inline-flex items-center gap-1 bg-[#e7f0fc] text-[#0047b9] rounded-full px-2.5 py-0.5 text-[10px] font-semibold mb-1.5">
                 <Icon size={10} />
                 {label}
               </div>
@@ -186,17 +186,17 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
                   <div key={r.id} className="flex items-baseline justify-between gap-3 text-xs">
                     <div className="min-w-0 flex-1">
                       {!isBlank(r.counterparty) && (
-                        <span className="font-medium text-[#1C1917]">{r.counterparty}</span>
+                        <span className="font-medium text-[#1c2333]">{r.counterparty}</span>
                       )}
                       {!isBlank(r.counterparty) && !isBlank(r.description) && (
-                        <span className="text-[#C4BEB5] mx-1">·</span>
+                        <span className="text-[#c5cad6] mx-1">·</span>
                       )}
                       {!isBlank(r.description) && (
-                        <span className="text-[#6B6660]">{r.description}</span>
+                        <span className="text-[#5b6478]">{r.description}</span>
                       )}
                     </div>
                     {r.value_zar !== null && (
-                      <span className="font-mono font-semibold tabular-nums text-[#1C1917] whitespace-nowrap flex-shrink-0">
+                      <span className="font-mono font-semibold tabular-nums text-[#1c2333] whitespace-nowrap flex-shrink-0">
                         R{Number(r.value_zar).toLocaleString("en-ZA")}
                       </span>
                     )}
