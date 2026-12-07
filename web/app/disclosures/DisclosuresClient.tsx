@@ -109,13 +109,21 @@ export function DisclosuresClient({ byAlliance }: Props) {
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
-// Parser noise values to treat as blank
-const NA_VALUES = new Set(["n/a", "na", "none", "nil", "not applicable", "-", "—"]);
+// Atomic noise tokens from the PDF parser
+const NA_TOKENS = new Set([
+  "n/a", "na", "none", "nil", "not applicable", "-", "—",
+  "nothing to disclose", "no disclosure", "not disclosed", "no",
+]);
 
 function isBlank(s: string | null | undefined): boolean {
   if (!s) return true;
   const t = s.trim().toLowerCase();
-  return t === "" || NA_VALUES.has(t);
+  if (t === "") return true;
+  if (NA_TOKENS.has(t)) return true;
+  // Handle compound parser strings like "Nothing to disclose — N/A" or "N/A — N/A"
+  // Split on common separators; if every segment is a noise token → blank
+  const parts = t.split(/\s*[—\-·\/,;]\s*/).map((p) => p.trim()).filter(Boolean);
+  return parts.length > 0 && parts.every((p) => NA_TOKENS.has(p));
 }
 
 function hasContent(r: Disclosure): boolean {
