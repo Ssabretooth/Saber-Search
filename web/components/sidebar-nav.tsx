@@ -18,6 +18,7 @@ import {
   PanelLeftOpen,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { GlobalSearch } from "@/components/global-search";
 
 const sections = [
   { href: "/disclosures", label: "Disclosures",       icon: FileText },
@@ -91,6 +92,13 @@ export function SidebarNav() {
             {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
           </button>
         </div>
+
+        {/* Search */}
+        {!collapsed && (
+          <div className="border-b border-stone-200 px-2 py-2">
+            <GlobalSearch onNavigate={() => {}} />
+          </div>
+        )}
 
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto px-2 py-4">
