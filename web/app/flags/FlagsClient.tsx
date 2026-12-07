@@ -191,14 +191,19 @@ export function FlagsClient({ flags }: Props) {
                 <span className={`w-2 h-2 rounded-full shrink-0 ${heatDot}`} />
                 {flag.inputs?.mp_name ? (
                   <Link
-                    href={`/mps/${flag.subject_id}`}
+                    href={`/flags/${flag.id}`}
                     className="text-sm font-semibold text-slate-900 hover:text-teal-700 truncate flex items-center gap-1"
                   >
                     {flag.inputs.mp_name.replace(/^.*?,\s*/, "")}
                     <ArrowUpRight size={10} className="opacity-40 shrink-0" />
                   </Link>
                 ) : (
-                  <span className="text-sm text-slate-400 italic">Unmatched</span>
+                  <Link
+                    href={`/flags/${flag.id}`}
+                    className="text-sm text-slate-400 italic hover:text-teal-700 flex items-center gap-1"
+                  >
+                    View flag <ArrowUpRight size={10} className="opacity-40 shrink-0" />
+                  </Link>
                 )}
                 {abbr && abbr !== "Other" && (
                   <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${chip.bg} ${chip.text}`}>
