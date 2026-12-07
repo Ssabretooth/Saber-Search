@@ -89,7 +89,7 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
             No cross-reference records are currently published.
           </div>
         ) : (
-          <div className="border border-[#dde3ee] bg-white rounded-xl overflow-hidden divide-y divide-[#eef1f7]">
+          <div className="border border-[#dde3ee] bg-white overflow-hidden divide-y divide-[#eef1f7]">
             {flags.map((flag, i) => {
               const inp = flag.inputs ?? {};
               const name   = cleanName(inp.mp_name);
@@ -220,7 +220,7 @@ function FlagDetailPanel({ flag, onClose }: { flag: FeedFlag; onClose: () => voi
 
   return (
     <div
-      className="border border-[#dde3ee] bg-white rounded-xl overflow-hidden"
+      className="border border-[#dde3ee] bg-white overflow-hidden"
       style={{ animation: "slideInPanel 180ms cubic-bezier(0.25,0,0,1) both" }}
     >
 
@@ -310,7 +310,7 @@ function FlagDetailPanel({ flag, onClose }: { flag: FeedFlag; onClose: () => voi
         <div className="flex items-center gap-2">
           <Link
             href={`/flags/${flag.id}`}
-            className="inline-flex items-center gap-1.5 bg-[#0047b9] text-[#f0f4fb] px-4 py-2 text-xs font-bold tracking-wide rounded-full hover:bg-[#003494] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0047b9] focus-visible:ring-offset-1"
+            className="inline-flex items-center gap-1.5 bg-[#0047b9] text-[#f0f4fb] px-4 py-2 text-xs font-bold tracking-wide hover:bg-[#003494] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0047b9] focus-visible:ring-offset-1"
           >
             Full record <ExternalLink size={10} />
           </Link>

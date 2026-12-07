@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { FileText, Scale, ShieldAlert, ArrowRight } from "lucide-react";
+import { FileText, Scale, ShieldAlert, ArrowRight, Flag, Database, Search } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import { HomeFeed } from "./HomeFeed";
-import { cleanName, fmtAmount, fmtDate, partyAbbr, partyDotClass } from "@/lib/fmt";
+import { cleanName, fmtAmount } from "@/lib/fmt";
 import type { FeedFlag } from "@/lib/types/flags";
 
 export const dynamic = "force-dynamic";
@@ -61,170 +61,250 @@ export default async function HomePage() {
 
   // Featured record — top flag by value after deduplication
   const feat = topFlags[0] ?? null;
-  const featName = feat ? cleanName(feat.inputs?.mp_name) : null;
-  const featAbbr = feat ? partyAbbr(feat.inputs?.mp_party) : null;
-  const featDot  = featAbbr ? partyDotClass(featAbbr) : null;
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="bg-white min-h-screen">
 
-      {/* ── MASTHEAD ── */}
-      <div className="bg-[#0047b9] text-[#f0f4fb] px-7 py-10 mb-0 -mx-4 sm:-mx-8">
-        {feat ? (
-          <div className="max-w-2xl">
+      {/* ═══════════════════════════════════════════════════════════════════
+          HERO — white ground, editorial stacked headline, right stat block
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="border-b border-[#e8edf4] px-6 md:px-10 pt-14 pb-12">
+        <div className="max-w-5xl mx-auto grid md:grid-cols-[1fr_auto] gap-10 items-end">
 
-            {/* source label */}
-            <p className="text-[9px] font-bold uppercase tracking-[0.28em] text-[#3366cc] mb-6">
-              Parliament Register of Members&rsquo; Interests &nbsp;×&nbsp; National Treasury eTenders
+          {/* left: headline */}
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-[#0047b9] mb-6">
+              Parliament Register of Members&rsquo; Interests&nbsp;&nbsp;×&nbsp;&nbsp;National Treasury eTenders
             </p>
-
-            {/* editorial label */}
-            <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#4477ee] mb-3">
-              Top cross-reference by value
-            </p>
-
-            {/* MP name — the subject */}
-            <div className="flex items-start gap-3 mb-1">
-              {featDot && (
-                <span className={`w-2.5 h-2.5 rounded-full shrink-0 mt-2.5 ${featDot}`} aria-hidden />
-              )}
-              <h1 className="font-serif text-3xl sm:text-4xl font-bold leading-tight text-[#f0f4fb]">
-                {featName || "Unknown Member"}
-              </h1>
-            </div>
-
-            <p className="text-sm text-[#80aadd] mb-1 pl-5">
-              holds a declared interest in
-            </p>
-
-            {/* Company — warm amber, the revelation */}
-            <p className="font-serif text-xl sm:text-2xl font-bold text-[#93c5fd] mb-6 pl-5 leading-snug">
-              {feat.inputs?.tender_company ?? "—"}
-            </p>
-
-            {/* Amount block — the hook */}
-            <div className="border-l-2 border-[#1a3a7a] pl-5 mb-6">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-[#4477ee] mb-1">
-                Tender value
-              </p>
-              <p className="text-4xl sm:text-5xl font-black tabular-nums text-[#f0f4fb] leading-none">
-                {fmtAmount(feat.inputs?.tender_amount_zar)}
-              </p>
-              {feat.inputs?.department && (
-                <p className="text-sm text-[#7799cc] mt-2 leading-snug">
-                  Awarded by {feat.inputs.department}
-                </p>
-              )}
-              {feat.inputs?.award_date && (
-                <p className="text-xs text-[#4477ee] mt-0.5">
-                  {fmtDate(feat.inputs.award_date)}
-                </p>
-              )}
-            </div>
-
-            {/* Stats strip */}
-            <div className="flex items-center gap-6 mb-5">
-              <div>
-                <p className="text-xl font-black tabular-nums text-[#f0f4fb]">
-                  {totalFlagged > 0 ? totalFlagged : "—"}
-                </p>
-                <p className="text-[9px] text-[#4477ee] uppercase tracking-widest">
-                  cross-references
-                </p>
-              </div>
-              <div className="w-px h-8 bg-[#1a3a7a]" />
-              <div>
-                <p className="text-xl font-black tabular-nums text-[#f0f4fb]">
-                  {totalValueFmt}+
-                </p>
-                <p className="text-[9px] text-[#4477ee] uppercase tracking-widest">
-                  declared value
-                </p>
-              </div>
-            </div>
-
-            {/* Legal notice */}
-            <p className="text-[10px] text-[#3366cc] leading-relaxed max-w-sm border-l border-[#1a3a7a] pl-3">
-              Declared connection — not an allegation of wrongdoing. A declared
-              interest in a company that received a government contract may have
-              a lawful explanation.
-            </p>
-          </div>
-        ) : (
-          /* Fallback when no flags published yet */
-          <div className="max-w-2xl">
-            <p className="text-[9px] font-bold uppercase tracking-[0.28em] text-[#3366cc] mb-6">
-              Parliament Register of Members&rsquo; Interests &nbsp;×&nbsp; National Treasury eTenders
-            </p>
-            <h1 className="font-serif text-4xl sm:text-5xl font-bold leading-tight text-[#f0f4fb] mb-4">
-              Public record.<br />
-              <span className="italic text-[#aabbee]">No filter.</span>
+            <h1 className="font-serif text-[3.5rem] sm:text-[4.5rem] font-bold leading-[1.0] tracking-tight text-[#0d1117] mb-6">
+              Declared<br />
+              Interests.<br />
+              <span className="text-[#0047b9]">Followed.</span>
             </h1>
-            <p className="text-sm text-[#7799cc] leading-relaxed max-w-lg">
-              Cross-referencing declared MP interests against government tender awards.
-              All data sourced from official public records.
+            {/* accent bar */}
+            <div className="w-10 h-[3px] bg-[#0047b9] mb-6" />
+            <p className="text-[15px] text-[#5b6478] max-w-md leading-relaxed mb-8">
+              Cross-referencing what MPs disclose against what government
+              departments award. Every connection is a thread worth pulling.
             </p>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/flags"
+                className="inline-flex items-center gap-2 bg-[#0047b9] text-white text-sm font-semibold px-5 py-2.5 hover:bg-[#003494] transition-colors"
+              >
+                View all flags <ArrowRight size={14} />
+              </Link>
+              <Link
+                href="/disclosures"
+                className="text-sm font-medium text-[#5b6478] hover:text-[#1c2333] transition-colors"
+              >
+                Browse disclosures
+              </Link>
+            </div>
           </div>
-        )}
-      </div>
 
-      {/* ── SECTION INDEX ── flush below masthead, no gap ── */}
-      <div className="mb-8 -mx-4 sm:-mx-8 px-4 sm:px-8">
-        <div className="border border-[#dde3ee] border-t-0 bg-white overflow-x-auto">
-          <div className="flex divide-x divide-[#dde3ee] min-w-[600px]">
+          {/* right: live stats */}
+          <div className="hidden md:block border border-[#e8edf4] min-w-[200px]">
+            {[
+              { figure: "5,905",                                label: "MP interests on record" },
+              { figure: "6,964",                                label: "Tender awards indexed" },
+              { figure: totalFlagged > 0 ? String(totalFlagged) : "—", label: "Declared connections" },
+              { figure: totalValueFmt + "+",                    label: "Total flagged value" },
+            ].map(({ figure, label }, i) => (
+              <div key={label} className={`px-6 py-4 ${i < 3 ? "border-b border-[#e8edf4]" : ""}`}>
+                <p className="text-2xl font-bold tabular-nums text-[#0d1117] leading-none">{figure}</p>
+                <p className="text-[11px] text-[#8891a6] mt-1 tracking-wide">{label}</p>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          SECTION 1 — DATASETS
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="border-b border-[#e8edf4] px-6 md:px-10 py-14">
+        <div className="max-w-5xl mx-auto grid md:grid-cols-[280px_1fr] gap-10 items-start">
+
+          {/* left label + headline */}
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#0047b9] mb-4">
+              Data sources
+            </p>
+            <h2 className="font-serif text-3xl font-bold leading-tight text-[#0d1117] mb-3">
+              Three sources.<br />
+              One picture.
+            </h2>
+            <div className="w-8 h-[2px] bg-[#0047b9]" />
+          </div>
+
+          {/* right: source cards */}
+          <div className="grid sm:grid-cols-3 gap-px bg-[#e8edf4] border border-[#e8edf4]">
             {[
               {
                 href: "/disclosures",
-                icon: FileText,
+                Icon: FileText,
                 label: "Financial Interests",
                 figure: "5,905",
-                desc: "Declared MP interests on the Register of Members' Interests.",
+                desc: "MPs must declare shareholdings, directorships, gifts and sponsored travel annually.",
               },
               {
                 href: "/tenders",
-                icon: Scale,
+                Icon: Scale,
                 label: "Tender Awards",
                 figure: "6,964",
-                desc: "Government contracts from the National Treasury eTenders portal.",
+                desc: "Government contracts published on the National Treasury eTenders portal.",
               },
               {
                 href: "/flags",
-                icon: ShieldAlert,
+                Icon: ShieldAlert,
                 label: "Declared Connections",
-                figure: totalFlagged > 0 ? totalFlagged.toString() : "—",
-                desc: "Records where a declared interest matches a tender award.",
+                figure: totalFlagged > 0 ? String(totalFlagged) : "—",
+                desc: "Records where a declared interest matches a company that won a contract.",
               },
-            ].map(({ href, icon: Icon, label, figure, desc }) => (
+            ].map(({ href, Icon, label, figure, desc }) => (
               <Link
                 key={href}
                 href={href}
-                className="flex-1 px-5 py-4 hover:bg-[#f8faff] transition-colors"
+                className="bg-white px-5 py-6 hover:bg-[#f6f8fc] transition-colors group"
               >
-                <div className="flex items-center gap-2 mb-2">
-                  <Icon size={11} className="text-[#0047b9] shrink-0" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#0047b9]">
-                    {label}
-                  </span>
-                </div>
-                <p className="text-2xl font-black tabular-nums text-[#1c2333] leading-none mb-1">
-                  {figure}
-                </p>
-                <p className="text-[11px] text-[#5b6478] leading-snug mb-3">{desc}</p>
-                <div className="flex items-center gap-1 text-[10px] font-semibold text-[#0047b9]">
-                  Browse <ArrowRight size={9} />
-                </div>
+                <Icon size={20} className="text-[#0047b9] mb-4 stroke-[1.5]" />
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8891a6] mb-2">{label}</p>
+                <p className="text-3xl font-bold tabular-nums text-[#0d1117] leading-none mb-3">{figure}</p>
+                <p className="text-[12px] text-[#5b6478] leading-snug mb-4">{desc}</p>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0047b9] group-hover:gap-2 transition-all">
+                  Explore <ArrowRight size={10} />
+                </span>
               </Link>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* ── MAIN FEED ── */}
-      <HomeFeed flags={topFlags} totalFlagged={totalFlagged} fetchError={!!error} />
+      {/* ═══════════════════════════════════════════════════════════════════
+          SECTION 2 — HOW IT WORKS
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="border-b border-[#e8edf4] px-6 md:px-10 py-14 bg-[#f9fafb]">
+        <div className="max-w-5xl mx-auto grid md:grid-cols-[280px_1fr] gap-10 items-start">
+
+          {/* left */}
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#0047b9] mb-4">
+              How it works
+            </p>
+            <h2 className="font-serif text-3xl font-bold leading-tight text-[#0d1117] mb-3">
+              In four steps.<br />
+              To a flag.
+            </h2>
+            <div className="w-8 h-[2px] bg-[#0047b9]" />
+          </div>
+
+          {/* right: numbered steps */}
+          <div className="grid sm:grid-cols-4 gap-6">
+            {[
+              { n: "01", Icon: FileText,  title: "MPs disclose",    body: "Parliament members file annual interests — shareholders, directors, gifts." },
+              { n: "02", Icon: Database,  title: "Contracts awarded", body: "Treasury publishes tender awards to the National eTenders portal." },
+              { n: "03", Icon: Search,    title: "Names matched",    body: "An algorithm cross-references declared company names against contract winners." },
+              { n: "04", Icon: Flag,      title: "Flag raised",      body: "A match generates a flag for review — a thread, not a verdict." },
+            ].map(({ n, Icon, title, body }) => (
+              <div key={n}>
+                <p className="font-serif text-5xl font-bold text-[#e8edf4] leading-none mb-3 select-none">{n}</p>
+                <Icon size={18} className="text-[#0047b9] mb-3 stroke-[1.5]" />
+                <p className="text-sm font-bold text-[#0d1117] mb-1">{title}</p>
+                <p className="text-[12px] text-[#5b6478] leading-snug">{body}</p>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          SECTION 3 — LATEST CONNECTIONS (feed)
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="border-b border-[#e8edf4] px-6 md:px-10 py-14">
+        <div className="max-w-5xl mx-auto">
+
+          <div className="grid md:grid-cols-[280px_1fr] gap-10 items-start">
+            {/* left */}
+            <div className="md:sticky md:top-6">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#0047b9] mb-4">
+                Latest connections
+              </p>
+              <h2 className="font-serif text-3xl font-bold leading-tight text-[#0d1117] mb-3">
+                {feat ? (
+                  <>
+                    {cleanName(feat.inputs?.mp_name) || "Top flag"}<br />
+                    <span className="text-[#0047b9]">{fmtAmount(feat.inputs?.tender_amount_zar)}</span>
+                  </>
+                ) : (
+                  <>Declared.<br />Cross-referenced.</>
+                )}
+              </h2>
+              <div className="w-8 h-[2px] bg-[#0047b9] mb-4" />
+              {feat?.inputs?.tender_company && (
+                <p className="text-sm text-[#5b6478] leading-snug mb-1">
+                  declared interest in
+                </p>
+              )}
+              {feat?.inputs?.tender_company && (
+                <p className="text-sm font-semibold text-[#0d1117] leading-snug mb-4">
+                  {feat.inputs.tender_company}
+                </p>
+              )}
+              <Link
+                href="/flags"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0047b9] hover:gap-2 transition-all"
+              >
+                All {totalFlagged > 0 ? totalFlagged : ""} records <ArrowRight size={10} />
+              </Link>
+            </div>
+
+            {/* right: feed */}
+            <div>
+              <HomeFeed flags={topFlags} totalFlagged={totalFlagged} fetchError={!!error} />
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          CTA BAND — blue
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="bg-[#0047b9] px-6 md:px-10 py-12">
+        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-8 items-center">
+          <div>
+            <h2 className="font-serif text-3xl font-bold text-white leading-tight mb-2">
+              Search the records.<br />
+              Pull a thread.
+            </h2>
+            <p className="text-white/60 text-sm leading-relaxed">
+              Every flag links back to the original parliamentary disclosure and
+              the official tender award. All data is sourced from public records.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 md:justify-end">
+            <Link
+              href="/flags"
+              className="inline-flex items-center justify-center gap-2 bg-white text-[#0047b9] text-sm font-bold px-6 py-3 hover:bg-[#f0f4fb] transition-colors"
+            >
+              Browse all flags <ArrowRight size={14} />
+            </Link>
+            <Link
+              href="/disclosures"
+              className="inline-flex items-center justify-center gap-2 border border-white/30 text-white text-sm font-semibold px-6 py-3 hover:bg-white/10 transition-colors"
+            >
+              Search disclosures
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* ── FOOTER ── */}
-      <footer className="mt-12 border-t border-[#dde3ee] pt-5 pb-10">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <footer className="border-t border-[#e8edf4] px-6 md:px-10 py-6">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold text-[#1c2333] tracking-wide">PUBLIKEYE</p>
             <p className="text-[11px] text-[#8891a6] mt-0.5">
