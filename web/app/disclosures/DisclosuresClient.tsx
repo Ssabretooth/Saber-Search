@@ -107,16 +107,39 @@ export function DisclosuresClient({ byAlliance }: Props) {
   );
 }
 
+// ── helpers ───────────────────────────────────────────────────────────────────
+
+// Parser noise values to treat as blank
+const NA_VALUES = new Set(["n/a", "na", "none", "nil", "not applicable", "-", "—"]);
+
+function isBlank(s: string | null | undefined): boolean {
+  if (!s) return true;
+  const t = s.trim().toLowerCase();
+  return t === "" || NA_VALUES.has(t);
+}
+
+function hasContent(r: Disclosure): boolean {
+  return !isBlank(r.counterparty) || !isBlank(r.description) || r.value_zar !== null;
+}
+
 // ── MPCard ────────────────────────────────────────────────────────────────────
 
 function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[]; totalValue: number; highlight: string }) {
   const displayName = mp.known_as ?? mp.full_name;
   const abbr = partyAbbr(mp.party);
+
+  // Group by category, filtering out blank rows
   const byCat = new Map<string, Disclosure[]>();
   for (const r of rows) {
+    if (!hasContent(r)) continue;
     if (!byCat.has(r.category)) byCat.set(r.category, []);
     byCat.get(r.category)!.push(r);
   }
+
+  // Skip card entirely if nothing meaningful to show
+  if (byCat.size === 0) return null;
+
+  const visibleCount = [...byCat.values()].reduce((s, arr) => s + arr.length, 0);
 
   return (
     <div className="bg-white rounded-xl border shadow-sm overflow-hidden">
@@ -133,11 +156,11 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           {totalValue > 0 && (
-            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full tabular-nums hidden sm:inline">
+            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full tabular-nums">
               R{totalValue.toLocaleString("en-ZA", { maximumFractionDigits: 0 })}
             </span>
           )}
-          <span className="text-[11px] text-slate-400">{rows.length}</span>
+          <span className="text-[11px] text-slate-400">{visibleCount}</span>
           <ChevronRight size={13} className="text-slate-300" />
         </div>
       </div>
@@ -154,21 +177,20 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
                 {catRows.map((r) => (
                   <div key={r.id} className="flex items-baseline justify-between gap-3 text-xs">
                     <div className="min-w-0 flex-1">
-                      {r.counterparty && (
+                      {!isBlank(r.counterparty) && (
                         <span className="font-medium text-slate-800">{r.counterparty}</span>
                       )}
-                      {r.counterparty && r.description && <span className="text-slate-400 mx-1">·</span>}
-                      {r.description && <span className="text-slate-500">{r.description}</span>}
-                      {!r.counterparty && !r.description && (
-                        <span className="text-slate-300 italic">No detail provided</span>
+                      {!isBlank(r.counterparty) && !isBlank(r.description) && (
+                        <span className="text-slate-400 mx-1">·</span>
+                      )}
+                      {!isBlank(r.description) && (
+                        <span className="text-slate-500">{r.description}</span>
                       )}
                     </div>
-                    {r.value_zar !== null ? (
+                    {r.value_zar !== null && (
                       <span className="font-semibold tabular-nums text-slate-800 whitespace-nowrap flex-shrink-0">
                         R{Number(r.value_zar).toLocaleString("en-ZA")}
                       </span>
-                    ) : (
-                      <span className="text-slate-200 flex-shrink-0">—</span>
                     )}
                   </div>
                 ))}
