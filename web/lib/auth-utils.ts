@@ -1,6 +1,5 @@
 export function validatePassword(password: string): { valid: boolean; error?: string } {
-  if (password.length < 6) return { valid: false, error: 'Password must be at least 6 characters' };
-  if (!/^[a-zA-Z0-9]+$/.test(password)) return { valid: false, error: 'Password must contain only letters and numbers' };
+  if (password.length < 8) return { valid: false, error: 'Password must be at least 8 characters' };
   return { valid: true };
 }
 

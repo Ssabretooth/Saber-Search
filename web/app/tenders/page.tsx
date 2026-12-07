@@ -2,24 +2,9 @@ import { getSupabase } from "@/lib/supabase";
 import { Scale, Info } from "lucide-react";
 import { TendersClient } from "./TendersClient";
 import { fmtAmount, PARTY_CHIP, partyAbbr } from "@/lib/fmt";
+import type { ProcurementFlagPublic as ProcurementFlag } from "@/lib/types/database";
 
 export const dynamic = "force-dynamic";
-
-type ProcurementFlag = {
-  id: string;
-  public_text: string | null;
-  mp_name: string | null;
-  mp_party: string | null;
-  tender_company: string | null;
-  disclosure_counterparty: string | null;
-  disclosure_category: string | null;
-  tender_amount_zar: string | null;
-  award_date: string | null;
-  department: string | null;
-  tender_title: string | null;
-  match_reason: string | null;
-  mp_id: string;
-};
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -35,11 +20,8 @@ export default async function TendersPage() {
   const { data: raw, error } = await supabase
     .from("v_procurement_flags_public")
     .select("*")
-    .order("tender_amount_zar", { ascending: false }) as unknown as {
-    data: ProcurementFlag[] | null;
-    error: unknown;
-  };
-  if (error) throw new Error(`Procurement flags: ${(error as { message?: string }).message ?? String(error)}`);
+    .order("tender_amount_zar", { ascending: false });
+  if (error) throw new Error(`Procurement flags: ${error.message}`);
   const flags = raw ?? [];
 
   // ── aggregate by normalised company name ───────────────────────────────────

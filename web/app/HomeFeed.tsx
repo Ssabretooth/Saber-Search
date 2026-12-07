@@ -11,7 +11,7 @@ import {
   cleanName, fmtAmount, fmtDate, fmtDateShort,
   partyAbbr, partyDotClass, partyChipClass, catMeta,
 } from "@/lib/fmt";
-import type { FeedFlag } from "./page";
+import type { FeedFlag } from "@/lib/types/flags";
 
 // ── types ─────────────────────────────────────────────────────────────────────
 

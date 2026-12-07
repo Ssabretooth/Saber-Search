@@ -1,29 +1,11 @@
 import Link from "next/link";
-import { TrendingUp, Building2, Briefcase, Wallet, Gift, Plane, FileText, Users, DollarSign, LayoutGrid, Home } from "lucide-react";
+import { FileText, Users, DollarSign, LayoutGrid } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
+import { CAT_META } from "@/lib/fmt";
 import { DisclosuresClient } from "./DisclosuresClient";
+import type { Disclosure, MP, MPGroup } from "@/lib/types/disclosures";
 
 export const dynamic = "force-dynamic";
-
-// ── category metadata ────────────────────────────────────────────────────────
-
-const CATEGORIES: Record<string, {
-  label: string; Icon: typeof FileText;
-  color: string; bg: string; border: string;
-}> = {
-  shareholding:     { label: "Shares & Investments", Icon: TrendingUp,  color: "text-indigo-700", bg: "bg-indigo-50",  border: "border-indigo-200"  },
-  directorship:     { label: "Directorships",         Icon: Building2,   color: "text-blue-700",   bg: "bg-blue-50",    border: "border-blue-200"    },
-  consultancy:      { label: "Consultancy",            Icon: Briefcase,   color: "text-cyan-700",   bg: "bg-cyan-50",    border: "border-cyan-200"    },
-  paid_employment:  { label: "Employment",             Icon: Wallet,      color: "text-emerald-700",bg: "bg-emerald-50", border: "border-emerald-200" },
-  gift_hospitality: { label: "Gifts & Hospitality",   Icon: Gift,        color: "text-amber-700",  bg: "bg-amber-50",   border: "border-amber-200"   },
-  foreign_travel:   { label: "Foreign Travel",         Icon: Plane,       color: "text-sky-700",    bg: "bg-sky-50",     border: "border-sky-200"     },
-  land_property:    { label: "Land & Property",        Icon: Home,        color: "text-stone-700",  bg: "bg-stone-50",   border: "border-stone-200"   },
-  other:            { label: "Other Interests",        Icon: FileText,    color: "text-slate-600",  bg: "bg-slate-50",   border: "border-slate-200"   },
-};
-
-function categoryMeta(cat: string) {
-  return CATEGORIES[cat] ?? CATEGORIES.other;
-}
 
 // ── party alliances ──────────────────────────────────────────────────────────
 
@@ -31,15 +13,15 @@ interface Alliance {
   key: string;
   label: string;
   abbr: string;
-  accent: string;         // tailwind text colour for the banner
-  bg: string;             // banner background
+  accent: string;
+  bg: string;
   border: string;
   match: (p: string | null) => boolean;
 }
 
 const ALLIANCES: Alliance[] = [
   {
-    // "ALLIANCE" contains "ANC" as a substring — use word-boundary regex to avoid
+    // "ALLIANCE" contains "ANC" as a substring — word-boundary regex avoids
     // "Democratic Alliance" and "Patriotic Alliance" being matched here.
     key: "anc", label: "African National Congress", abbr: "ANC",
     accent: "text-green-800", bg: "bg-green-50", border: "border-green-200",
@@ -87,7 +69,7 @@ const ALLIANCES: Alliance[] = [
       if (!p) return false;
       const u = p.toUpperCase();
       return !(/\bANC\b/i.test(p) || u.includes("AFRICAN NATIONAL CONGRESS"))
-        && !( u.includes("DEMOCRATIC ALLIANCE") || /\bDA\b/i.test(p))
+        && !(u.includes("DEMOCRATIC ALLIANCE") || /\bDA\b/i.test(p))
         && !(/\bEFF\b/i.test(p) || u.includes("ECONOMIC FREEDOM"))
         && !(u.includes("UMKHONTO") || /\bMKP?\b/i.test(p))
         && !(/\bIFP\b/i.test(p) || u.includes("INKATHA"))
@@ -105,29 +87,6 @@ const ALLIANCES: Alliance[] = [
 
 function allianceFor(party: string | null): Alliance {
   return ALLIANCES.find((a) => a.match(party)) ?? ALLIANCES[ALLIANCES.length - 1];
-}
-
-// ── types ────────────────────────────────────────────────────────────────────
-
-interface Disclosure {
-  id: string;
-  mp_id: string;
-  category: string;
-  description: string | null;
-  counterparty: string | null;
-  value_zar: number | null;
-}
-interface MP {
-  id: string;
-  full_name: string;
-  known_as: string | null;
-  party: string | null;
-  chamber: string;
-}
-interface MPGroup {
-  mp: MP;
-  disclosures: Disclosure[];
-  totalValue: number;
 }
 
 // ── page ─────────────────────────────────────────────────────────────────────
@@ -160,9 +119,8 @@ export default async function DisclosuresPage({
     allDisclosures.push(...(page as Disclosure[]));
     if (page.length < PAGE) break;
   }
-  const disclosures = allDisclosures;
 
-  const mpIds = [...new Set(disclosures.map((d) => d.mp_id))];
+  const mpIds = [...new Set(allDisclosures.map((d) => d.mp_id))];
   const { data: mpsRaw, error: mpErr } = mpIds.length
     ? await supabase
         .from("v_mps_public")
@@ -175,12 +133,12 @@ export default async function DisclosuresPage({
 
   // Build MP groups
   const groups = new Map<string, MPGroup>();
-  for (const d of disclosures) {
+  for (const d of allDisclosures) {
     const mp = mpById.get(d.mp_id);
     if (!mp) continue;
     if (!groups.has(d.mp_id)) groups.set(d.mp_id, { mp, disclosures: [], totalValue: 0 });
     const g = groups.get(d.mp_id)!;
-    g.disclosures.push(d as Disclosure);
+    g.disclosures.push(d);
     if (d.value_zar) g.totalValue += Number(d.value_zar);
   }
 
@@ -188,13 +146,13 @@ export default async function DisclosuresPage({
     (a.mp.full_name ?? "").localeCompare(b.mp.full_name ?? "")
   );
 
-  // Split by alliance — strip `match` fn before passing to client component (not serializable)
+  // Strip `match` fn before passing to client component (functions are not serializable)
   const byAlliance = ALLIANCES.map(({ match: _match, ...alliance }) => ({
     alliance,
     groups: allGroups.filter((g) => allianceFor(g.mp.party).key === alliance.key),
   })).filter((s) => s.groups.length > 0);
 
-  const totalDisclosures = disclosures.length;
+  const totalDisclosures = allDisclosures.length;
   const totalValue = allGroups.reduce((s, g) => s + g.totalValue, 0);
   const memberCount = allGroups.length;
 
@@ -226,7 +184,7 @@ export default async function DisclosuresPage({
           <div className="-mx-4 px-4 overflow-x-auto">
             <div className="flex gap-2 pb-1 w-max sm:w-auto sm:flex-wrap">
               <FilterPill label="All" href="/disclosures" active={!catFilter || catFilter === "all"} />
-              {Object.entries(CATEGORIES).map(([key, meta]) => (
+              {Object.entries(CAT_META).map(([key, meta]) => (
                 <FilterPill
                   key={key}
                   label={meta.label}
@@ -280,4 +238,3 @@ function FilterPill({ label, href, active }: { label: string; href: string; acti
     </Link>
   );
 }
-

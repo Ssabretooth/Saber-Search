@@ -107,8 +107,25 @@ export type FlagPublic = {
   computed_value: number | null;
   threshold: number | null;
   public_text: string;
+  inputs: Record<string, unknown> | null;
   source_document_id: string;
   reviewed_at: string | null;
+};
+
+export type ProcurementFlagPublic = {
+  id: string;
+  public_text: string | null;
+  mp_id: string;
+  mp_name: string | null;
+  mp_party: string | null;
+  tender_company: string | null;
+  disclosure_counterparty: string | null;
+  disclosure_category: string | null;
+  tender_amount_zar: string | null;
+  award_date: string | null;
+  department: string | null;
+  tender_title: string | null;
+  match_reason: string | null;
 };
 
 export type SourcePublic = {
@@ -130,15 +147,33 @@ export type SourceDocument = Pick<
   "id" | "publisher" | "title" | "url" | "published_at" | "licence_note"
 >;
 
+type UserRow = {
+  id: string;
+  email: string | null;
+  phone: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  auth_provider: "email" | "google" | "github";
+  role: "admin" | "user";
+};
+
 export type Database = {
   public: {
-    Tables: Record<string, never>;
+    Tables: {
+      users: {
+        Row: UserRow;
+        Insert: Partial<UserRow> & { id: string };
+        Update: Partial<UserRow>;
+        Relationships: [];
+      };
+    };
     Views: {
       v_mps_public: { Row: MpPublic; Relationships: [] };
       v_disclosures_public: { Row: DisclosurePublic; Relationships: [] };
       v_spending_public: { Row: SpendingPublic; Relationships: [] };
       v_judicial_public: { Row: JudicialPublic; Relationships: [] };
       v_flags_public: { Row: FlagPublic; Relationships: [] };
+      v_procurement_flags_public: { Row: ProcurementFlagPublic; Relationships: [] };
       v_sources_public: { Row: SourcePublic; Relationships: [] };
     };
     Functions: Record<string, never>;

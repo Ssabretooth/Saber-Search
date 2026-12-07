@@ -4,40 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, ChevronRight } from "lucide-react";
 import { catMeta, partyAbbr, partyChipClass } from "@/lib/fmt";
-
-// ── types ─────────────────────────────────────────────────────────────────────
-
-interface Disclosure {
-  id: string;
-  mp_id: string;
-  category: string;
-  description: string | null;
-  counterparty: string | null;
-  value_zar: number | null;
-}
-interface MP {
-  id: string;
-  full_name: string;
-  known_as: string | null;
-  party: string | null;
-  chamber: string;
-}
-interface MPGroup {
-  mp: MP;
-  disclosures: Disclosure[];
-  totalValue: number;
-}
-interface AllianceSection {
-  alliance: {
-    key: string;
-    label: string;
-    abbr: string;
-    accent: string;
-    bg: string;
-    border: string;
-  };
-  groups: MPGroup[];
-}
+import type { Disclosure, MP, MPGroup, AllianceSection } from "@/lib/types/disclosures";
 
 type Props = {
   byAlliance: AllianceSection[];
@@ -144,6 +111,7 @@ export function DisclosuresClient({ byAlliance }: Props) {
 
 function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[]; totalValue: number; highlight: string }) {
   const displayName = mp.known_as ?? mp.full_name;
+  const abbr = partyAbbr(mp.party);
   const byCat = new Map<string, Disclosure[]>();
   for (const r of rows) {
     if (!byCat.has(r.category)) byCat.set(r.category, []);
@@ -157,9 +125,9 @@ function MPCard({ mp, rows, totalValue, highlight }: { mp: MP; rows: Disclosure[
           <span className="font-semibold text-sm text-slate-900 truncate">
             {displayName}
           </span>
-          {partyAbbr(mp.party) && (
-            <span className={`shrink-0 border px-1.5 py-0.5 text-[10px] font-bold ${partyChipClass(partyAbbr(mp.party))}`}>
-              {partyAbbr(mp.party)}
+          {abbr && (
+            <span className={`shrink-0 border px-1.5 py-0.5 text-[10px] font-bold ${partyChipClass(abbr)}`}>
+              {abbr}
             </span>
           )}
         </div>
