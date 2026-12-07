@@ -3,13 +3,13 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
-  X, ArrowRight, ExternalLink, ShieldAlert, Share2, Check,
+  X, ArrowRight, ExternalLink, ShieldAlert, Share2, Check, AlertCircle,
 } from "lucide-react";
 import { GlobalSearch } from "@/components/global-search";
 import { useAuth } from "@/lib/auth-context";
 import {
   cleanName, fmtAmount, fmtDate, fmtDateShort,
-  partyAbbr, partyDotClass, partyChipClass, amountHeatColor, catMeta,
+  partyAbbr, partyDotClass, partyChipClass, catMeta,
 } from "@/lib/fmt";
 import type { FeedFlag } from "./page";
 
@@ -20,6 +20,16 @@ type Props = {
   totalFlagged: number;
   fetchError: boolean;
 };
+
+// ── heat text colour — palette-consistent, no Tailwind amountHeatColor ────────
+
+function heatTextClass(zar: string | null | undefined): string {
+  const n = parseFloat(zar ?? "0") || 0;
+  if (n >= 1_000_000_000) return "text-[#9B1C1C]";
+  if (n >= 100_000_000)   return "text-[#92400E]";
+  if (n >= 10_000_000)    return "text-[#78350F]";
+  return "text-[#1C1917]";
+}
 
 // ── HomeFeed ──────────────────────────────────────────────────────────────────
 
@@ -33,11 +43,10 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
 
   const handleClose = useCallback(() => setSelected(null), []);
 
-  // On mobile: scroll detail into view when a flag is selected
+  // On mobile: scroll detail into view when a flag is selected (mount only)
   useEffect(() => {
     if (!selected || !detailRef.current) return;
-    const mq = window.matchMedia("(max-width: 767px)");
-    if (mq.matches) {
+    if (window.matchMedia("(max-width: 767px)").matches) {
       detailRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [selected]);
@@ -47,6 +56,7 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
 
       {/* ── LEFT: FINDINGS LEDGER ── */}
       <div>
+
         {/* header row */}
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#D6D2C4]">
           <div className="flex items-center gap-2">
@@ -54,9 +64,11 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#6B6660]">
               Cross-reference flags
             </span>
-            <span className="text-[10px] font-mono text-[#9A9490] ml-1">
-              {totalFlagged} total
-            </span>
+            {totalFlagged > 0 && (
+              <span className="text-[10px] font-mono text-[#9A9490] ml-1">
+                {totalFlagged} total
+              </span>
+            )}
           </div>
           <Link
             href="/flags"
@@ -66,30 +78,25 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
           </Link>
         </div>
 
-        {/* error state */}
-        {fetchError && (
-          <div className="border border-[#D6D2C4] bg-white px-5 py-6 text-sm text-[#9A9490]">
+        {/* error state — shown exclusively, not alongside data */}
+        {fetchError ? (
+          <div className="border border-[#D6D2C4] bg-white px-5 py-6 flex items-center gap-3 text-sm text-[#9A9490]">
+            <AlertCircle size={14} className="shrink-0 text-[#C4BEB5]" />
             Could not load records. Please refresh the page.
           </div>
-        )}
-
-        {/* empty state */}
-        {!fetchError && flags.length === 0 && (
+        ) : flags.length === 0 ? (
           <div className="border border-[#D6D2C4] bg-white px-5 py-10 text-sm text-[#9A9490]">
             No cross-reference records are currently published.
           </div>
-        )}
-
-        {/* flag rows */}
-        {flags.length > 0 && (
+        ) : (
           <div className="border border-[#D6D2C4] bg-white divide-y divide-[#EAE6DC]">
             {flags.map((flag, i) => {
               const inp = flag.inputs ?? {};
-              const name = cleanName(inp.mp_name);
-              const abbr = partyAbbr(inp.mp_party);
-              const dot = partyDotClass(abbr);
+              const name   = cleanName(inp.mp_name);
+              const abbr   = partyAbbr(inp.mp_party);
+              const dot    = partyDotClass(abbr);
               const amount = fmtAmount(inp.tender_amount_zar);
-              const heatColor = amountHeatColor(inp.tender_amount_zar);
+              const heat   = heatTextClass(inp.tender_amount_zar);
               const isActive = selected?.id === flag.id;
 
               return (
@@ -98,7 +105,7 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
                   onClick={() => handleSelect(flag)}
                   aria-pressed={isActive}
                   aria-label={`View cross-reference: ${name || "unknown"} and ${inp.tender_company ?? "unknown company"}, ${amount}`}
-                  className={`w-full text-left flex items-center gap-4 px-5 py-4 transition-colors group border-l-2 ${
+                  className={`w-full text-left flex items-center gap-4 px-5 py-4 transition-colors border-l-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A3832] focus-visible:ring-inset ${
                     isActive
                       ? "bg-[#EEF4F2] border-l-[#1A3832]"
                       : "border-l-transparent hover:bg-[#F9F7F3]"
@@ -131,7 +138,7 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
                   </div>
                   {/* amount + party */}
                   <div className="shrink-0 text-right">
-                    <span className={`text-sm font-black tabular-nums ${heatColor}`}>
+                    <span className={`text-sm font-black tabular-nums ${heat}`}>
                       {amount}
                     </span>
                     {abbr && (
@@ -152,9 +159,8 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
         )}
 
         <p className="text-[10px] text-[#9A9490] mt-3 leading-relaxed">
-          Cross-reference generated from official public records. Not an allegation
-          of wrongdoing. Source: Parliament Register of Members&apos; Interests &amp;
-          National Treasury eTenders.
+          Cross-referenced from official public records. Not an allegation of wrongdoing.
+          Source: Parliament Register of Members&apos; Interests &amp; National Treasury eTenders.
         </p>
       </div>
 
@@ -166,6 +172,7 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
           <DefaultPanel />
         )}
       </div>
+
     </div>
   );
 }
@@ -174,6 +181,7 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
 
 function FlagDetailPanel({ flag, onClose }: { flag: FeedFlag; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const inp = flag.inputs ?? {};
   const name = cleanName(inp.mp_name);
@@ -183,24 +191,36 @@ function FlagDetailPanel({ flag, onClose }: { flag: FeedFlag; onClose: () => voi
   const pageUrl = `https://publikeye.org/flags/${flag.id}`;
 
   const handleCopy = async () => {
+    let success = false;
     try {
       await navigator.clipboard.writeText(pageUrl);
+      success = true;
     } catch {
-      const ta = document.createElement("textarea");
-      ta.value = pageUrl;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = pageUrl;
+        ta.style.cssText = "position:fixed;opacity:0;top:0;left:0;";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        success = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {
+        success = false;
+      }
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (success) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } else {
+      setCopyFailed(true);
+      setTimeout(() => setCopyFailed(false), 3000);
+    }
   };
 
   return (
     <div className="border border-[#D6D2C4] bg-white">
+
       {/* panel header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#D6D2C4] bg-[#F5F3EC]">
         <div className="flex items-center gap-2">
@@ -212,13 +232,15 @@ function FlagDetailPanel({ flag, onClose }: { flag: FeedFlag; onClose: () => voi
         <button
           onClick={onClose}
           aria-label="Close record panel"
-          className="p-1 rounded text-[#9A9490] hover:text-[#1C1917] hover:bg-[#EAE6DC] transition-colors"
+          title="Close"
+          className="p-1 rounded text-[#9A9490] hover:text-[#1C1917] hover:bg-[#EAE6DC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A3832]"
         >
           <X size={13} />
         </button>
       </div>
 
       <div className="px-4 py-4 space-y-4">
+
         {/* MP + company header */}
         <div>
           <p className="font-serif text-xl font-bold text-[#1C1917] leading-tight">
@@ -285,16 +307,26 @@ function FlagDetailPanel({ flag, onClose }: { flag: FeedFlag; onClose: () => voi
         <div className="flex items-center gap-2">
           <Link
             href={`/flags/${flag.id}`}
-            className="inline-flex items-center gap-1.5 bg-[#1A3832] text-[#F5F3EC] px-3 py-2 text-xs font-bold tracking-wide hover:bg-[#142D27] transition-colors"
+            className="inline-flex items-center gap-1.5 bg-[#1A3832] text-[#F5F3EC] px-3 py-2 text-xs font-bold tracking-wide hover:bg-[#142D27] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A3832] focus-visible:ring-offset-1"
           >
             Full record <ExternalLink size={10} />
           </Link>
           <button
             onClick={handleCopy}
-            aria-label={copied ? "Link copied" : "Copy link to this record"}
-            className="inline-flex items-center gap-1.5 border border-[#D6D2C4] text-[#4A4642] px-3 py-2 text-xs font-semibold hover:bg-[#F9F7F3] transition-colors"
+            aria-label={copied ? "Link copied" : copyFailed ? "Copy failed" : "Copy link to this record"}
+            className={`inline-flex items-center gap-1.5 border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A3832] focus-visible:ring-offset-1 ${
+              copyFailed
+                ? "border-[#E8C8C8] text-[#8B1A1A] bg-[#FEF9F9]"
+                : "border-[#D6D2C4] text-[#4A4642] hover:bg-[#F9F7F3]"
+            }`}
           >
-            {copied ? <><Check size={10} /> Copied</> : <><Share2 size={10} /> Share</>}
+            {copied ? (
+              <><Check size={10} /> Copied</>
+            ) : copyFailed ? (
+              <><AlertCircle size={10} /> Failed</>
+            ) : (
+              <><Share2 size={10} /> Share</>
+            )}
           </button>
         </div>
 
@@ -316,6 +348,7 @@ function DefaultPanel() {
 
   return (
     <div className="space-y-5">
+
       {/* search prompt */}
       <div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-[#9A9490] mb-2">
@@ -326,19 +359,19 @@ function DefaultPanel() {
 
       {/* contextual hint */}
       <p className="text-xs text-[#9A9490] border-l-2 border-[#D6D2C4] pl-3 leading-relaxed">
-        Select any row in the feed to inspect the full cross-reference detail — awarding
-        entity, declared interest type, match method, and a direct link to the source record.
+        Select any row to inspect the full cross-reference — awarding entity, declared
+        interest type, match method, and a direct link to the source record.
       </p>
 
-      {/* auth CTA */}
+      {/* auth CTA — only shown to signed-out users */}
       {!loading && !user && (
         <div className="border border-[#D6D2C4] bg-white px-4 py-4">
           <p className="font-serif text-sm font-bold text-[#1C1917] mb-1">
-            Get alerted when new connections appear
+            Follow specific MPs and companies
           </p>
           <p className="text-xs text-[#6B6660] mb-3 leading-relaxed">
-            Create an account to track specific MPs or companies and receive
-            notifications when new flags are published.
+            Create a free account to save searches and receive updates when new
+            declared connections are published.
           </p>
           <div className="flex gap-2">
             <Link

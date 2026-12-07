@@ -2,52 +2,47 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, ArrowUpRight } from "lucide-react";
+import { Search, ArrowUpRight, ArrowDownUp } from "lucide-react";
 import {
   fmtAmount, fmtDateShort, partyAbbr,
-  partyChipClass, partyDotClass, catMeta, cleanName,
+  partyChipClass, catMeta, cleanName,
 } from "@/lib/fmt";
-
-type FlagInputs = {
-  mp_name?: string | null;
-  mp_party?: string | null;
-  tender_company?: string | null;
-  tender_amount_zar?: string | null;
-  award_date?: string | null;
-  department?: string | null;
-  disclosure_category?: string | null;
-};
-
-type FlagRow = {
-  id: string;
-  flag_type: string;
-  public_text: string | null;
-  rule_id: string | null;
-  subject_id?: string;
-  inputs?: FlagInputs;
-};
+import type { FlagRow } from "./page";
 
 type Props = { flags: FlagRow[] };
 
+type SortMode = "value" | "latest";
+
 export function FlagsClient({ flags }: Props) {
   const [search, setSearch] = useState("");
+  const [sortMode, setSortMode] = useState<SortMode>("value");
 
   const deduped = useMemo(() => {
-    const seen = new Set<string>();
-    return flags
-      .filter((f) => f.flag_type === "procurement_relationship")
-      .filter((f) => {
-        const k = `${f.subject_id}|${f.inputs?.tender_company}`;
-        if (seen.has(k)) return false;
-        seen.add(k);
-        return true;
-      })
-      .sort(
-        (a, b) =>
-          (parseFloat(b.inputs?.tender_amount_zar ?? "0") || 0) -
-          (parseFloat(a.inputs?.tender_amount_zar ?? "0") || 0),
+    const procFlags = flags.filter((f) => f.flag_type === "procurement_relationship");
+
+    // Sort first — determines which duplicate wins (highest-value or most-recent)
+    const sorted = [...procFlags].sort((a, b) => {
+      if (sortMode === "latest") {
+        return (
+          new Date(b.flagged_at ?? 0).getTime() -
+          new Date(a.flagged_at ?? 0).getTime()
+        );
+      }
+      return (
+        (parseFloat(b.inputs?.tender_amount_zar ?? "0") || 0) -
+        (parseFloat(a.inputs?.tender_amount_zar ?? "0") || 0)
       );
-  }, [flags]);
+    });
+
+    // Deduplicate: keep first (best) row per MP × company
+    const seen = new Set<string>();
+    return sorted.filter((f) => {
+      const k = `${f.subject_id}|${f.inputs?.tender_company}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }, [flags, sortMode]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -77,12 +72,31 @@ export function FlagsClient({ flags }: Props) {
         <span className="text-[10px] font-bold uppercase tracking-widest text-stone-400">
           {deduped.length} unique MP × company pairs
         </span>
-        <Link
-          href="/tenders"
-          className="text-[11px] font-semibold text-stone-500 hover:text-slate-900 flex items-center gap-1 transition-colors"
-        >
-          Full tender analysis <ArrowUpRight size={10} />
-        </Link>
+        <div className="flex items-center gap-3">
+          {/* sort toggle */}
+          <div className="flex items-center gap-1 border border-[#D6D2C4] bg-white">
+            <ArrowDownUp size={9} className="text-[#9A9490] ml-2" />
+            {(["value", "latest"] as SortMode[]).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setSortMode(mode)}
+                className={`px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                  sortMode === mode
+                    ? "bg-[#1A3832] text-[#F5F3EC]"
+                    : "text-[#6B6660] hover:bg-[#F9F7F3]"
+                }`}
+              >
+                {mode === "value" ? "By value" : "Latest"}
+              </button>
+            ))}
+          </div>
+          <Link
+            href="/tenders"
+            className="text-[11px] font-semibold text-stone-500 hover:text-slate-900 flex items-center gap-1 transition-colors"
+          >
+            Full tender analysis <ArrowUpRight size={10} />
+          </Link>
+        </div>
       </div>
 
       {/* search */}

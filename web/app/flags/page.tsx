@@ -1,4 +1,5 @@
 import { getSupabase } from "@/lib/supabase";
+import { fmtAmount } from "@/lib/fmt";
 import {
   ShieldAlert, TrendingUp, Building2,
   FileText, CheckCircle2, Clock, Database,
@@ -7,12 +8,13 @@ import { FlagsClient } from "./FlagsClient";
 
 export const dynamic = "force-dynamic";
 
-type FlagRow = {
+export type FlagRow = {
   id: string;
   flag_type: string;
   public_text: string | null;
   rule_id: string | null;
   subject_id?: string;
+  flagged_at?: string | null;
   inputs?: {
     mp_name?: string;
     mp_party?: string;
@@ -23,18 +25,6 @@ type FlagRow = {
     disclosure_category?: string;
   };
 };
-
-// ── helpers ──────────────────────────────────────────────────────────────────
-
-function fmtAmount(zar: string | null | number): string {
-  if (!zar) return "—";
-  const n = typeof zar === "string" ? parseFloat(zar) : zar;
-  if (isNaN(n)) return "—";
-  if (n >= 1e9) return `R${(n / 1e9).toFixed(2)}B`;
-  if (n >= 1e6) return `R${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `R${(n / 1e3).toFixed(0)}K`;
-  return `R${n.toLocaleString("en-ZA")}`;
-}
 
 const FLAG_TYPE_META: Record<string, {
   label: string;
@@ -85,11 +75,12 @@ export default async function FlagsPage() {
 
   // v_flags_public = review_flags filtered to status='published', inputs included.
   // Querying review_flags directly is blocked for anon (revoked in migration 0012).
+  // Fetch without ordering — sort is applied client-side in FlagsClient
+  // (JSONB .order() sorts as text, not numeric).
   const { data: rawFlags, error } = await supabase
     .from("v_flags_public")
-    .select("id, flag_type, public_text, rule_id, subject_id, inputs")
-    .order("inputs->tender_amount_zar", { ascending: false })
-    .limit(200) as unknown as { data: FlagRow[] | null; error: unknown };
+    .select("id, flag_type, public_text, rule_id, subject_id, flagged_at, inputs")
+    .limit(1000) as unknown as { data: FlagRow[] | null; error: unknown };
 
   if (error) throw new Error(`Failed to load flags: ${(error as { message?: string }).message ?? String(error)}`);
   const flags = rawFlags ?? [];
