@@ -362,8 +362,8 @@ function DefaultPanel() {
 
       {/* contextual hint */}
       <p className="text-xs text-[#8891a6] border-l-2 border-[#dde3ee] pl-3 leading-relaxed">
-        Select any row to inspect the full cross-reference — awarding entity, declared
-        interest type, match method, and a direct link to the source record.
+        Select any row to inspect: awarding entity, declared interest type,
+        match method, and a direct link to the source record.
       </p>
 
       {/* auth CTA — only shown to signed-out users */}

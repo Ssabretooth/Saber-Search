@@ -273,7 +273,7 @@ function FlagTimeline({
       {disclosedFirst !== null && (
         <p className="mt-3 text-[11px] text-[#5b6478] leading-relaxed border-t border-[#eef1f7] pt-3">
           {disclosedFirst
-            ? "The interest was declared before the tender was awarded — consistent with the obligation to disclose existing relationships."
+            ? "The interest was declared before the tender was awarded, consistent with the obligation to disclose existing relationships."
             : "The tender was awarded before this register period. The declaration may cover a pre-existing relationship."}
         </p>
       )}

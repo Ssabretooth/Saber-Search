@@ -3,7 +3,7 @@ import { getFlag } from "@/lib/get-flag";
 import { cleanName, fmtAmount } from "@/lib/fmt";
 
 export const runtime = "nodejs";
-export const alt = "PublikEye — Procurement Relationship Flag";
+export const alt = "PublikEye: Procurement Relationship Flag";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
