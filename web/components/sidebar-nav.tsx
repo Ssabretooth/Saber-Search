@@ -16,6 +16,7 @@ import {
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
+  LogIn,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { GlobalSearch } from "@/components/global-search";
@@ -59,18 +60,18 @@ export function SidebarNav() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  if (loading || !user) return null;
-
-  const initials =
-    profile?.first_name && profile?.last_name
-      ? `${profile.first_name[0]}${profile.last_name[0]}`.toUpperCase()
-      : user.email?.[0]?.toUpperCase() ?? "?";
+  const initials = user
+    ? (profile?.first_name && profile?.last_name
+        ? `${profile.first_name[0]}${profile.last_name[0]}`.toUpperCase()
+        : user.email?.[0]?.toUpperCase() ?? "?")
+    : null;
 
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
 
   return (
     <>
-      {/* ── Desktop sidebar ── */}
+      {/* ── Desktop sidebar — only when authenticated ── */}
+      {!loading && user && (<>
       <aside
         className={`hidden md:flex h-screen shrink-0 flex-col border-r border-[#dde3ee] bg-white transition-all duration-200 ${
           collapsed ? "w-14" : "w-52"
@@ -187,8 +188,9 @@ export function SidebarNav() {
           </button>
         </div>
       </aside>
+      </>)}
 
-      {/* ── Mobile bottom tab bar ── */}
+      {/* ── Mobile bottom tab bar — always visible ── */}
       <nav className="fixed bottom-0 inset-x-0 z-50 flex border-t border-[#dde3ee] bg-white md:hidden">
         {sections.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
@@ -206,48 +208,58 @@ export function SidebarNav() {
           );
         })}
 
-        {/* Account tab */}
-        <div className="relative flex flex-1 flex-col items-center" ref={menuRef}>
-          <button
-            onClick={() => setMenuOpen((o) => !o)}
-            className={`flex flex-1 w-full flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors ${
-              menuOpen ? "text-[#0047b9]" : "text-[#8891a6]"
-            }`}
-          >
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0047b9] text-[9px] font-bold text-white">
-              {initials}
-            </span>
-            <span>Account</span>
-          </button>
+        {/* Account tab — sign in if logged out */}
+        {user ? (
+          <div className="relative flex flex-1 flex-col items-center" ref={menuRef}>
+            <button
+              onClick={() => setMenuOpen((o) => !o)}
+              className={`flex flex-1 w-full flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium transition-colors ${
+                menuOpen ? "text-[#0047b9]" : "text-[#8891a6]"
+              }`}
+            >
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0047b9] text-[9px] font-bold text-white">
+                {initials}
+              </span>
+              <span>Account</span>
+            </button>
 
-          {menuOpen && (
-            <div className="absolute bottom-full right-0 mb-1 w-44 overflow-hidden rounded-xl border border-[#dde3ee] bg-white shadow-xl">
-              {accountLinks.map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-3 text-sm text-[#1c2333] hover:bg-[#f0f4fb]"
+            {menuOpen && (
+              <div className="absolute bottom-full right-0 mb-1 w-44 overflow-hidden rounded-xl border border-[#dde3ee] bg-white shadow-xl">
+                {accountLinks.map(({ href, label, icon: Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-3 text-sm text-[#1c2333] hover:bg-[#f0f4fb]"
+                  >
+                    <Icon size={14} className="text-[#8891a6]" />
+                    {label}
+                  </Link>
+                ))}
+                <div className="mx-4 my-1 h-px bg-[#eef1f7]" />
+                <button
+                  onClick={async () => {
+                    setMenuOpen(false);
+                    await signOut();
+                    router.replace("/");
+                  }}
+                  className="flex w-full items-center gap-2.5 px-4 py-3 text-sm text-red-600 hover:bg-red-50"
                 >
-                  <Icon size={14} className="text-[#8891a6]" />
-                  {label}
-                </Link>
-              ))}
-              <div className="mx-4 my-1 h-px bg-[#eef1f7]" />
-              <button
-                onClick={async () => {
-                  setMenuOpen(false);
-                  await signOut();
-                  router.replace("/");
-                }}
-                className="flex w-full items-center gap-2.5 px-4 py-3 text-sm text-red-600 hover:bg-red-50"
-              >
-                <LogOut size={14} />
-                Sign out
-              </button>
-            </div>
-          )}
-        </div>
+                  <LogOut size={14} />
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <Link
+            href="/login"
+            className="flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium text-[#8891a6] transition-colors hover:text-[#0047b9]"
+          >
+            <LogIn size={20} />
+            <span>Sign in</span>
+          </Link>
+        )}
       </nav>
     </>
   );
