@@ -63,7 +63,7 @@ export default async function HomePage() {
   const feat = topFlags[0] ?? null;
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="bg-white min-h-screen overflow-x-hidden">
 
       {/* ═══════════════════════════════════════════════════════════════════
           HERO — white ground, editorial stacked headline, right stat block
@@ -276,7 +276,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid md:grid-cols-[280px_1fr] gap-6 md:gap-10 items-start">
+          <div className="grid md:grid-cols-[280px_1fr] gap-6 md:gap-10 items-start overflow-hidden">
             {/* left — desktop only sticky callout */}
             <div className="hidden md:block md:sticky md:top-6">
               <p className="font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-[#8891a6] mb-4">

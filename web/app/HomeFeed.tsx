@@ -52,7 +52,7 @@ export function HomeFeed({ flags, totalFlagged, fetchError }: Props) {
   }, [selected]);
 
   return (
-    <div className="grid md:grid-cols-[1fr_300px] gap-4 md:gap-6 items-start">
+    <div className="grid md:grid-cols-[1fr_300px] gap-4 md:gap-6 items-start overflow-x-hidden">
 
       {/* ── LEFT: FINDINGS LEDGER ── */}
       <div>
