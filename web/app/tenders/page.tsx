@@ -83,35 +83,39 @@ export default async function TendersPage() {
     <div className="min-h-screen bg-[#f6f8fc]">
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <div className="bg-[#0047b9] px-6 pt-14 pb-12 md:px-10">
+      <div className="bg-[#0047b9] px-4 pt-8 pb-0 md:px-10 md:pt-12 overflow-x-hidden">
         <div className="max-w-5xl mx-auto">
 
-          <p className="text-[11px] font-medium tracking-[0.22em] text-white/50 uppercase mb-7">
-            Accountability Intelligence
+          <p className="font-mono text-[9px] font-bold tracking-[0.22em] text-white/40 uppercase mb-4">
+            Procurement cross-reference
           </p>
 
-          <h1 className="font-serif text-5xl md:text-6xl font-bold tracking-tight text-white leading-[1.04] mb-5">
-            Follow the Tender
-          </h1>
+          <div className="flex items-end justify-between gap-4 mb-4">
+            <h1 className="font-serif text-[2rem] md:text-5xl font-bold tracking-tight text-white leading-[1.04]">
+              Follow the Tender
+            </h1>
+            <p className="hidden md:block text-white/50 text-sm max-w-xs leading-relaxed text-right">
+              Declared interests matched against contract awards. Signal to investigate, not an allegation.
+            </p>
+          </div>
 
-          <p className="text-white/55 text-sm md:text-[15px] max-w-lg leading-relaxed mb-12">
-            Algorithmic cross-reference of declared financial interests against
-            National Treasury procurement awards. A match is a signal to investigate,
-            not an allegation of wrongdoing.
+          <p className="md:hidden text-white/50 text-xs leading-relaxed mb-5">
+            Declared interests matched against contract awards. Signal to investigate, not an allegation.
           </p>
 
-          <div className="flex flex-wrap gap-y-8 divide-x divide-white/[0.12]">
+          {/* stats — 2×2 grid with hairline dividers (aligned) */}
+          <div className="grid grid-cols-2 gap-px bg-white/15 mt-2 md:mt-6 -mx-4 md:mx-0">
             {[
               { label: "Connections",        value: totalFlagged.toString() },
               { label: "MPs involved",       value: uniqueMps.toString() },
               { label: "Companies",          value: uniqueCompanies.toString() },
               { label: "Total flagged value",value: fmtAmount(totalValue) },
             ].map(({ label, value }) => (
-              <div key={label} className="flex-1 min-w-[120px] pl-6 first:pl-0">
-                <div className="text-3xl md:text-[2.5rem] font-semibold text-white tabular-nums tracking-tight leading-none">
+              <div key={label} className="bg-[#0047b9] px-4 py-4 md:py-5">
+                <p className="font-mono text-2xl md:text-[2rem] font-bold text-white tabular-nums leading-none">
                   {value}
-                </div>
-                <div className="text-[11px] text-white/40 mt-2 tracking-[0.08em]">{label}</div>
+                </p>
+                <p className="font-mono text-[9px] text-white/40 mt-1.5 tracking-[0.1em] uppercase">{label}</p>
               </div>
             ))}
           </div>

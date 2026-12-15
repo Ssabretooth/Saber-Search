@@ -109,37 +109,39 @@ export default async function FlagsPage() {
     <div className="min-h-screen bg-[#f6f8fc] overflow-x-hidden">
 
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <div className="bg-[#0047b9] px-4 pt-8 pb-8 md:px-10 md:pt-14 md:pb-12">
+      <div className="bg-[#0047b9] px-4 pt-8 pb-0 md:px-10 md:pt-12 overflow-x-hidden">
         <div className="max-w-5xl mx-auto">
 
-          <p className="text-[9px] font-medium tracking-[0.22em] text-white/50 uppercase mb-5 md:mb-7">
-            Accountability Intelligence
+          <p className="font-mono text-[9px] font-bold tracking-[0.22em] text-white/40 uppercase mb-4">
+            Procurement cross-reference
           </p>
 
-          <h1 className="font-serif text-3xl md:text-6xl font-bold tracking-tight text-white leading-[1.04] mb-4 md:mb-5">
-            Alerts &amp; Flags
-          </h1>
+          <div className="flex items-end justify-between gap-4 mb-4">
+            <h1 className="font-serif text-[2rem] md:text-5xl font-bold tracking-tight text-white leading-[1.04]">
+              Alerts &amp; Flags
+            </h1>
+            <p className="hidden md:block text-white/50 text-sm max-w-xs leading-relaxed text-right">
+              Each flag is a declared interest matched to a contract award. A signal, not a verdict.
+            </p>
+          </div>
 
-          <p className="text-white/55 text-sm max-w-lg leading-relaxed mb-8 md:mb-12">
-            Cross-referencing MP disclosures against government procurement data,
-            company registries, and financial thresholds. Each flag is a starting
-            point, not a verdict.
+          <p className="md:hidden text-white/50 text-xs leading-relaxed mb-5">
+            Declared interest matched to a contract award. Signal to investigate, not a verdict.
           </p>
 
-          {/* Stats — hairline-separated, no card chrome */}
-          {/* stats — 2×2 grid on mobile, hairline-divided row on desktop */}
-          <div className="grid grid-cols-2 gap-px bg-white/10 md:bg-transparent md:flex md:flex-wrap md:gap-y-6 md:divide-x md:divide-white/[0.12]">
+          {/* stats — 2×2 grid with hairline dividers (aligned) */}
+          <div className="grid grid-cols-2 gap-px bg-white/15 mt-2 md:mt-6 -mx-4 md:mx-0">
             {[
               { label: "Total alerts",       value: totalFlags.toString() },
               { label: "Active rule types",  value: activeTypes.toString() },
               { label: "Rules in pipeline",  value: Object.keys(FLAG_TYPE_META).length.toString() },
               { label: "Total flagged value",value: fmtAmount(totalProcValue.toString()) },
             ].map(({ label, value }) => (
-              <div key={label} className="bg-white/5 md:bg-transparent flex-1 min-w-[100px] p-3 md:p-0 md:pl-6 md:first:pl-0">
-                <div className="text-xl md:text-[2.5rem] font-semibold text-white tabular-nums tracking-tight leading-none">
+              <div key={label} className="bg-[#0047b9] px-4 py-4 md:py-5">
+                <p className="font-mono text-2xl md:text-[2rem] font-bold text-white tabular-nums leading-none">
                   {value}
-                </div>
-                <div className="text-[10px] text-white/40 mt-1.5 md:mt-2 tracking-[0.06em]">{label}</div>
+                </p>
+                <p className="font-mono text-[9px] text-white/40 mt-1.5 tracking-[0.1em] uppercase">{label}</p>
               </div>
             ))}
           </div>
